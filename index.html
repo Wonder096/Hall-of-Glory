@@ -22,7 +22,7 @@
       document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
   <div id="landingView" class="landing-wrap">
@@ -221,6 +221,12 @@
           <label>점령전 날짜
             <input id="recordDate" type="date" />
           </label>
+          <div class="capture-box">
+            <button id="btnCapture" class="ghost">📷 캡처 이미지 고르기</button>
+            <input id="captureFile" type="file" accept="image/*" class="fileHidden" />
+            <p id="captureStatus" role="status"></p>
+            <div id="captureView"></div>
+          </div>
           <label>길드이름 / 점수
             <textarea id="recordText" rows="5" placeholder="길드이름 / 점수&#10;길드이름 / 점수&#10;길드이름 / 점수&#10;길드이름 / 점수&#10;길드이름 / 점수"></textarea>
           </label>
@@ -374,9 +380,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=11"></script>
-  <script src="app.js?v=11"></script>
-  <script src="pinball.js?v=11"></script>
-  <script src="records.js?v=11"></script>
+  <script src="config.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+  <script src="pinball.js?v=13"></script>
+  <script src="records.js?v=13"></script>
+  <script src="capture.js?v=13"></script>
 </body>
 </html>
