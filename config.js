@@ -1,4 +1,33 @@
+const APP_VERSION = "v0.5";
+
+const UPDATES = [
+  {
+    version: "v0.5",
+    date: "2026.12.26",
+    items: [
+      "순위를 적으면 점수와 이번 판 합계가 바로 나와서 게임 화면과 비교할 수 있어요.",
+      "점수가 안 맞을 때 잘못 적은 것 같은 판을 찾아주는 의심 판 찾기가 생겼어요.",
+      "최근 기록에서 지난 판을 수정할 수 있어요.",
+      "1를, 1f, ㄹ1처럼 잘못 적어도 리타로 알아들어요. 초사도 똑같아요.",
+      "결과 화면의 포인트(예: 99)를 그대로 적어도 돼요.",
+      "지혜의 존 주간 기록실에서 매주 1~5등 점수와 5등 컷을 볼 수 있어요.",
+      "사용방법과 업데이트 버튼이 생겼어요.",
+      "지혜 점령전 버튼이 빨간색으로 바뀌었어요.",
+    ],
+  },
+  {
+    version: "v0.4",
+    date: "2026.12.26",
+    items: [
+      "디자인을 새로 바꾸고 다크 모드를 넣었어요.",
+      "초심과 지혜 점령전의 맵을 나눴어요.",
+      "첫 화면에서 기존 점수판을 이어서 할 수 있어요.",
+    ],
+  },
+];
+
 const THEME_KEY = "hog_theme_v1";
+const SEEN_VERSION_KEY = "hog_seen_version";
 const PHOTO_KEY = "talse_runner_settle_photo_v1";
 const TABS_KEY = "tr_tabs_v2";
 const ACTIVE_TAB_KEY = "tr_active_tab_v2";
