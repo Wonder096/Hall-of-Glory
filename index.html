@@ -10,7 +10,7 @@
       document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div id="landingView" class="landing-wrap">
@@ -36,6 +36,8 @@
         </div>
         <div id="landingPages" class="pager-numbers"></div>
       </div>
+
+      <button id="btnLandingGuide" class="ghost btn-guide">📖 사용방법</button>
 
       <div class="landing-admin-box">
         <button id="btnLandingSettings" class="admin-btn">🔒 사이트 설정</button>
@@ -75,6 +77,7 @@
       <section class="card" id="scoreCard">
         <div class="card-head">
           <h2>순위 입력</h2>
+          <button id="btnScoreGuide" class="ghost btn-sm">📖 사용방법</button>
         </div>
         <div id="mapGroups" class="map-groups"></div>
         <select id="mapSelect" class="map-select">
@@ -138,6 +141,44 @@
       <div class="row">
         <button id="closeTermsBtn" class="primary btn-block">확인</button>
       </div>
+    </div>
+  </div>
+
+  <div id="guideModal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-box guide-box">
+      <h2>📖 사용방법</h2>
+      <div class="modal-body">
+        <h3>순위는 이렇게 입력해요</h3>
+        <table class="guide-table">
+          <thead>
+            <tr><th>결과</th><th>입력</th><th>예시</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>완주</td><td>등수만</td><td><kbd>1</kbd></td></tr>
+            <tr><td>리타이어</td><td>등수 + 리 또는 ㄹ</td><td><kbd>1리</kbd> <kbd>1ㄹ</kbd></td></tr>
+            <tr><td>초사</td><td>등수 + 초 또는 ㅊ</td><td><kbd>2초</kbd> <kbd>2ㅊ</kbd></td></tr>
+          </tbody>
+        </table>
+        <p class="guide-note">등수는 1~8까지 쓸 수 있고, 같은 등수를 두 번 넣을 수 없어요.</p>
+
+        <h3>점수 기록 순서</h3>
+        <ol>
+          <li><strong>점령 점수 계산</strong>을 누르고 선수 4명의 닉네임을 등록해요.</li>
+          <li><strong>초심 / 지혜</strong>를 고르고 맵을 선택해요.</li>
+          <li>선수마다 순위를 입력하고 <strong>점수 추가</strong>를 눌러요.</li>
+          <li>경기가 끝나면 <strong>정산</strong>을 눌러 결과를 이미지나 텍스트로 공유해요.</li>
+        </ol>
+
+        <h3>알아두면 편해요</h3>
+        <ul>
+          <li><kbd>Enter</kbd>를 누르면 다음 칸으로 넘어가고, 마지막 칸에서는 점수가 추가돼요.</li>
+          <li><kbd>Esc</kbd>를 누르면 입력한 순위가 모두 지워져요.</li>
+          <li>순위표에서 닉네임을 누르면 선수별 기록을 볼 수 있어요.</li>
+          <li>잘못 넣은 판은 최근 기록의 <strong>삭제</strong>나 아래 <strong>되돌리기</strong>로 지워요.</li>
+        </ul>
+      </div>
+      <button id="closeGuide" class="primary btn-block">확인</button>
     </div>
   </div>
 
@@ -244,8 +285,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=2"></script>
-  <script src="app.js?v=2"></script>
-  <script src="pinball.js?v=2"></script>
+  <script src="config.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="pinball.js?v=3"></script>
 </body>
 </html>
