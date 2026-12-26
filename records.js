@@ -131,6 +131,7 @@ async function loadRecordsText() {
 }
 
 function renderRecords() {
+  setRivals(records);
   if (!records.length) {
     $("#recordsContent").innerHTML = `<p class="records-empty">아직 등록된 기록이 없어요.</p>`;
     return;
