@@ -33,6 +33,13 @@ const UPDATES = [
   },
 ];
 
+const GITHUB_OWNER = "wonder096";
+const MAIN_REPO = "Hall-of-Glory";
+const TEST_REPO = "Sphinx";
+const CURRENT_REPO = location.pathname.split("/")[1] === TEST_REPO ? TEST_REPO : MAIN_REPO;
+const GITHUB_REPO = `${GITHUB_OWNER}/${CURRENT_REPO}`;
+const GITHUB_BRANCH = "main";
+
 const THEME_KEY = "hog_theme_v1";
 const SEEN_VERSION_KEY = "hog_seen_version";
 const PHOTO_KEY = "talse_runner_settle_photo_v1";
