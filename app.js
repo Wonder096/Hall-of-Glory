@@ -529,6 +529,8 @@ function renderRoundCheck() {
     else el.textContent = "";
   });
   $("#roundTotal").textContent = `${total}점`;
+  const isComplete = results.every(({ parsed }) => parsed);
+  $("#roundGoal").textContent = editing ? "" : getRoundGoalText(isComplete ? total : 0);
 }
 
 function clearScoreInputs() {
@@ -832,6 +834,7 @@ function render() {
   syncTotals();
   $("#board").innerHTML = buildKpiHTML() + buildRankingHTML();
   $("#gameLog").innerHTML = buildLogHTML();
+  renderRival();
   renderMapPicker();
   renderStatus();
   updateAddButton();
@@ -1391,6 +1394,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCustomSettings();
   bindEvents();
   bindRecords();
+  bindRival();
   renderThemeToggle();
   renderUpdateBadge();
   $("#appVersion").textContent = APP_VERSION;
@@ -1398,4 +1402,5 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btnLandingPinball").classList.toggle("hidden", !CIVIL_ENABLED);
   document.addEventListener("touchstart", () => {}, { passive: true });
   initTabs();
+  loadRivals();
 });
