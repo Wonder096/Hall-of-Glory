@@ -1,6 +1,8 @@
 let tabs = [];
 let activeTabId = null;
 let landingPage = 0;
+let editing = null;
+let suspects = null;
 let state = null;
 
 const $ = (selector) => document.querySelector(selector);
@@ -29,6 +31,45 @@ function nowText() {
   const date = [d.getFullYear(), p(d.getMonth() + 1), p(d.getDate())].join("-");
   const time = [p(d.getHours()), p(d.getMinutes()), p(d.getSeconds())].join(":");
   return `${date} ${time}`;
+}
+
+function renderUpdateBadge() {
+  const isNew = localStorage.getItem(SEEN_VERSION_KEY) !== APP_VERSION;
+  $("#btnUpdates").classList.toggle("has-new", isNew);
+}
+
+function openUpdates() {
+  $("#updateList").innerHTML = UPDATES.map(({ version, date, items }) => `
+    <section class="update-item">
+      <h3>${version} <small>${date}</small></h3>
+      <ul>${items.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+    </section>`).join("");
+  $("#updateStatus").textContent = `지금 버전은 ${APP_VERSION}이에요.`;
+  hide("#btnReloadLatest");
+  show("#btnCheckUpdate");
+  localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION);
+  renderUpdateBadge();
+  show("#updateModal");
+}
+
+async function checkUpdate() {
+  $("#updateStatus").textContent = "확인하고 있어요...";
+  try {
+    const response = await fetch(`config.js?t=${Date.now()}`, { cache: "no-store" });
+    const latest = (await response.text()).match(/APP_VERSION = "([^"]+)"/)[1];
+    const isLatest = latest === APP_VERSION;
+    $("#updateStatus").textContent = isLatest
+      ? `최신 버전(${APP_VERSION})을 쓰고 있어요.`
+      : `새 버전 ${latest}이 나왔어요! 점수 기록은 그대로 남아요.`;
+    $("#btnReloadLatest").classList.toggle("hidden", isLatest);
+    $("#btnCheckUpdate").classList.toggle("hidden", !isLatest);
+  } catch {
+    $("#updateStatus").textContent = "확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.";
+  }
+}
+
+function reloadLatest() {
+  location.replace(`${location.pathname}?t=${Date.now()}`);
 }
 
 const isDarkTheme = () => document.documentElement.dataset.theme === "dark";
@@ -71,22 +112,52 @@ function downloadFile(href, filename) {
   link.remove();
 }
 
+const INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+
+function getConsonants(text) {
+  return [...text].map((char) => {
+    if (char === "f") return "ㄹ";
+    if (char === "c") return "ㅊ";
+    const code = char.charCodeAt(0) - 0xac00;
+    return code >= 0 && code < 11172 ? INITIALS[Math.floor(code / 588)] : char;
+  });
+}
+
+function findByPoints(points) {
+  const matches = [];
+  for (let rank = 1; rank <= 8; rank++) {
+    if (safeInt(state.settings.goalPoints[rank]) === points) matches.push({ rank, re: false, x: false });
+    if (safeInt(state.settings.retaPoints[rank]) === points) matches.push({ rank, re: true, x: false });
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function parseToken(token) {
-  const text = token.toLowerCase().replace(/\s+/g, "");
+  const text = token
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0))
+    .replace(/[^0-9a-zㄱ-ㅣ가-힣]/g, "");
   if (!text) throw new Error("입력이 비어 있어요");
 
-  const match = text.match(/^(\d+)(.*)$/);
-  if (!match) throw new Error("등수 숫자가 필요해요");
+  const numbers = text.match(/\d+/g);
+  if (!numbers) throw new Error("등수 숫자가 필요해요");
+  if (numbers.length > 1) throw new Error("숫자는 하나만 적어주세요");
 
-  const rank = safeInt(match[1]);
-  if (rank < 1 || rank > 8) throw new Error("등수는 1~8만 가능해요");
+  const number = Number(numbers[0]);
+  const letters = text.replace(/\d+/, "").replace("등", "");
+  if (number > 8 && !letters) {
+    const found = findByPoints(number);
+    if (found) return found;
+  }
+  if (number < 1 || number > 8) throw new Error("등수는 1~8만 가능해요");
 
-  const suffix = match[2];
-  return {
-    rank,
-    re: suffix.includes("ㄹ") || suffix.includes("리"),
-    x: suffix.includes("ㅊ") || suffix.includes("초"),
-  };
+  const consonants = getConsonants(letters);
+  const re = consonants.includes("ㄹ");
+  const x = consonants.includes("ㅊ");
+  if (re && x) throw new Error("리타인지 초사인지 알 수 없어요");
+  if (letters && !re && !x) throw new Error("리타는 1리, 초사는 1초로 적어주세요");
+  return { rank: number, re, x };
 }
 
 function scoreFrom({ rank, re, x }) {
@@ -224,6 +295,7 @@ function openActiveTab() {
   try {
     saved = JSON.parse(localStorage.getItem(STATE_PREFIX + activeTabId));
   } catch {}
+  editing = null;
   state = normalizeState(saved, getActiveTab().mode || "occ");
   showApp();
   render();
@@ -241,6 +313,7 @@ function createTab(mode, players) {
   activeTabId = id;
   saveTabs();
 
+  editing = null;
   state = createState(mode, players);
   saveState();
 
@@ -344,6 +417,7 @@ function registerPlayers() {
 
   state.totals = renameKeys(state.totals);
   state.history = state.history.map((round) => ({ ...round, delta: renameKeys(round.delta) }));
+  editing = null;
   state.players = names;
   saveState();
   render();
@@ -396,7 +470,9 @@ function renderMapPicker() {
   });
   $("#mapGroups").replaceChildren(...buttons);
 
-  fillMapSelect("#mapSelect", canUseRandom ? [RANDOM_MAP, ...maps] : maps);
+  const selectableMaps = canUseRandom ? [RANDOM_MAP, ...maps] : [...maps];
+  if (editing?.extraMap) selectableMaps.push(editing.extraMap);
+  fillMapSelect("#mapSelect", selectableMaps);
   fillMapSelect("#randomMapSelect", canUseRandom ? maps : []);
   onMapChange();
 }
@@ -408,9 +484,38 @@ function onMapChange() {
   updateAddButton();
 }
 
+const isInputLocked = () => isFinished() && !editing;
+
 function updateAddButton() {
   const allFilled = $$("#scoreInputs input").every((input) => input.value.trim());
-  $("#addRound").disabled = !isRegistered() || isFinished() || !allFilled || !getSelectedMap();
+  $("#addRound").disabled = !isRegistered() || isInputLocked() || !allFilled || !getSelectedMap();
+  renderRoundCheck();
+}
+
+function renderRoundCheck() {
+  const results = $$("#scoreInputs input").map((input) => {
+    if (!input.value.trim()) return {};
+    try {
+      return { parsed: parseToken(input.value) };
+    } catch (e) {
+      return { error: e.message };
+    }
+  });
+
+  let total = 0;
+  $$("#scoreInputs .score-check").forEach((el, i) => {
+    const { parsed, error } = results[i];
+    const isDuplicate = parsed && results.some((other, j) => j !== i && other.parsed?.rank === parsed.rank);
+    const score = parsed ? scoreFrom(parsed) : 0;
+    total += score;
+
+    el.classList.toggle("error", Boolean(error || isDuplicate));
+    if (error) el.textContent = error;
+    else if (isDuplicate) el.textContent = `${parsed.rank}등이 겹쳐요`;
+    else if (parsed) el.innerHTML = `${rankLabel(parsed)} <b>${score}점</b>`;
+    else el.textContent = "";
+  });
+  $("#roundTotal").textContent = `${total}점`;
 }
 
 function clearScoreInputs() {
@@ -431,52 +536,264 @@ function findDuplicateRanks(parsed) {
     .join("\n");
 }
 
-function addRound() {
+function readRound() {
   const tokens = $$("#scoreInputs input").map((input) => input.value.trim());
 
   let parsed;
   try {
     parsed = tokens.map(parseToken);
   } catch (e) {
-    return alert(`입력값을 확인해주세요: ${e.message}`);
+    alert(`입력값을 확인해주세요: ${e.message}`);
+    return null;
   }
 
   const duplicates = findDuplicateRanks(parsed);
-  if (duplicates) return alert(`등수가 중복되었습니다!\n${duplicates}`);
+  if (duplicates) {
+    alert(`등수가 중복되었습니다!\n${duplicates}`);
+    return null;
+  }
 
-  const delta = {};
-  state.players.forEach((name, i) => {
-    delta[name] = scoreFrom(parsed[i]);
-    state.totals[name] = safeInt(state.totals[name]) + delta[name];
+  const delta = Object.fromEntries(state.players.map((name, i) => [name, scoreFrom(parsed[i])]));
+  return { map: getSelectedMap(), tokens, parsed, delta };
+}
+
+function addToTotals(delta, sign) {
+  state.players.forEach((name) => {
+    state.totals[name] = safeInt(state.totals[name]) + sign * safeInt(delta?.[name]);
   });
-  state.history.push({ ts: nowText(), map: getSelectedMap(), tokens, parsed, delta });
-  saveState();
+}
 
+function submitRound() {
+  const round = readRound();
+  if (!round) return;
+  if (editing) saveEditedRound(round);
+  else addRound(round);
+}
+
+function addRound(round) {
+  state.history.push({ ts: nowText(), ...round });
+  addToTotals(round.delta, 1);
+  saveState();
   $("#mapSelect").value = "";
-  onMapChange();
   render();
+}
+
+function tokenFrom({ rank, re, x }) {
+  if (x) return `${rank}초`;
+  return re ? `${rank}리` : String(rank);
+}
+
+function startEditRound(index) {
+  const round = state.history[index];
+  const map = round.map || "";
+  const group = Object.keys(MAP_GROUPS).find((key) => MAP_GROUPS[key].maps.includes(map));
+
+  editing = {
+    index,
+    previousGroup: editing ? editing.previousGroup : state.mapGroup,
+    extraMap: group ? "" : map,
+  };
+  if (group) state.mapGroup = group;
+
+  render();
+  $("#mapSelect").value = map;
+  $$("#scoreInputs input").forEach((input, i) => { input.value = tokenFrom(round.parsed[i]); });
+  onMapChange();
+  $("#scoreCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function finishEditing() {
+  state.mapGroup = editing.previousGroup;
+  editing = null;
+  saveState();
+  $("#mapSelect").value = "";
+  render();
+}
+
+function saveEditedRound(round) {
+  const { index } = editing;
+  addToTotals(state.history[index].delta, -1);
+  addToTotals(round.delta, 1);
+  state.history[index] = { ...state.history[index], ...round };
+  finishEditing();
+
+  const entry = $(`[data-entry="${index}"]`);
+  entry.classList.add("saved");
+  entry.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function undoRound() {
   if (!state.history.length) return alert("되돌릴 기록이 없습니다.");
   if (!confirm("마지막 1판의 기록을 삭제하시겠습니까?")) return;
 
+  editing = null;
   const { delta } = state.history.pop();
-  state.players.forEach((name) => {
-    state.totals[name] = safeInt(state.totals[name]) - safeInt(delta?.[name]);
-  });
+  addToTotals(delta, -1);
   saveState();
   render();
 }
 
 function deleteRound(index) {
   if (!confirm(`${index + 1}판 기록을 삭제하시겠습니까?`)) return;
+  editing = null;
   state.history.splice(index, 1);
   recalculateHistory();
 }
 
+const getHistoryKey = () => activeTabId + JSON.stringify(state.history.map((round) => round.parsed));
+const isSuspect = (index) => suspects?.key === getHistoryKey() && suspects.indexes.has(index);
+
+function findScoreUnit() {
+  const { goalPoints, retaPoints, xPoints } = state.settings;
+  const points = [...Object.values(goalPoints), ...Object.values(retaPoints), xPoints].map(Math.abs);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  return points.reduce(gcd, 0);
+}
+
+function getSuspectLevel(from, to) {
+  const isSameResult = from.re === to.re && from.x === to.x;
+  if (from.rank === to.rank) return 0;
+  if (isSameResult) return Math.abs(from.rank - to.rank) === 1 ? 1 : 2;
+  return 3;
+}
+
+function findSuspects(diff, player) {
+  const found = [];
+  state.history.forEach((round, index) => {
+    state.players.forEach((name, i) => {
+      if (player && name !== player) return;
+      const from = round.parsed[i];
+      const otherRanks = round.parsed.filter((_, j) => j !== i).map((result) => result.rank);
+
+      for (let rank = 1; rank <= 8; rank++) {
+        if (otherRanks.includes(rank)) continue;
+        const options = [{ rank, re: false, x: false }, { rank, re: true, x: false }];
+        if (rank === from.rank) options.push({ rank, re: false, x: true });
+        options.forEach((to) => {
+          if (scoreFrom(to) - safeInt(round.delta[name]) !== diff) return;
+          found.push({ index, map: round.map, name, from, to, level: getSuspectLevel(from, to) });
+        });
+      }
+    });
+  });
+  return found.sort((a, b) => a.level - b.level || b.index - a.index);
+}
+
+function findRepeatedRounds(diff, player) {
+  const names = player ? [player] : state.players;
+  const key = (round) => round.map + JSON.stringify(round.parsed);
+  return state.history
+    .map((_, index) => index)
+    .filter((index) => index > 0 && key(state.history[index]) === key(state.history[index - 1]))
+    .filter((index) => sumScores(names, state.history[index].delta) === -diff);
+}
+
+const resultLabel = (result) => rankLabel(result) + (result.re || result.x ? "" : " 완주");
+
+function buildSuspectItem(index, map, description, isRepeated = false) {
+  return `
+    <li>
+      <div>
+        <strong>${index + 1}판</strong> ${escapeHTML(map || "맵 미지정")}
+        <div>${description}</div>
+      </div>
+      ${isRepeated
+        ? `<button class="del-btn" data-repeated="${index}">삭제</button>`
+        : `<button class="edit-btn" data-suspect="${index}">수정</button>`}
+    </li>`;
+}
+
+function buildSuspectGroup(title, items) {
+  const rows = items.map(({ index, map, name, from, to }) =>
+    buildSuspectItem(index, map, `${escapeHTML(name)}: ${resultLabel(from)} → <b>${resultLabel(to)}</b>`)
+  );
+  return items.length ? `<h3>${title}</h3><ul class="suspect-list">${rows.join("")}</ul>` : "";
+}
+
+function buildRepeatedGroup(repeated) {
+  if (!repeated.length) return "";
+  const rows = repeated.map((index) =>
+    buildSuspectItem(index, state.history[index].map, `바로 앞 ${index}판과 맵과 순위가 똑같아요.`, true)
+  );
+  return `<h3>두 번 들어갔을 수 있어요</h3><ul class="suspect-list">${rows.join("")}</ul>`;
+}
+
+function buildSuspectResult(diff, player) {
+  const gap = `<p class="suspect-gap">사이트 점수가 실제보다 <b>${Math.abs(diff)}점 ${diff > 0 ? "적어요" : "많아요"}</b>.</p>`;
+
+  const unit = findScoreUnit();
+  if (unit > 1 && diff % unit !== 0) {
+    return `${gap}<p>나올 수 없는 차이예요. 실제 점수를 잘못 적었는지 확인해주세요.</p>`;
+  }
+
+  const found = findSuspects(diff, player);
+  const byLevel = (...levels) => found.filter(({ level }) => levels.includes(level));
+  const likely = byLevel(0, 1);
+  const others = byLevel(2, 3);
+  const repeatedRounds = findRepeatedRounds(diff, player);
+  const repeated = buildRepeatedGroup(repeatedRounds);
+  suspects = {
+    key: getHistoryKey(),
+    indexes: new Set([
+      ...repeatedRounds,
+      ...(likely.length || repeated ? likely : others).map(({ index }) => index),
+    ]),
+  };
+
+  const missing = state.history.length < SETTINGS.totalGames
+    ? `<p class="suspect-tip">지금 ${state.history.length}판만 기록돼 있어요. 빠뜨린 판이 없는지도 확인해주세요.</p>`
+    : "";
+  if (!found.length && !repeated) {
+    return `${gap}<p>한 판만 고쳐서는 맞지 않아요. 두 판 이상 틀렸을 수 있어요. 선수별 실제 점수를 안다면 선수를 골라서 한 명씩 찾아보세요.</p>${missing}`;
+  }
+
+  const othersHTML = others.length
+    ? `<details ${likely.length || repeated ? "" : "open"}><summary>다른 가능성 ${others.length}개</summary>${buildSuspectGroup("등수나 결과를 다르게 적은 경우", others)}</details>`
+    : "";
+  return gap + repeated
+    + buildSuspectGroup("완주, 리타, 초사를 바꿔 적은 것 같아요", byLevel(0))
+    + buildSuspectGroup("등수를 하나 다르게 적은 것 같아요", byLevel(1))
+    + othersHTML + missing;
+}
+
+function openSuspectModal() {
+  if (!state.history.length) return alert("기록이 최소 1판 이상 있어야 합니다.");
+  const allLabel = getMode().isTeam ? "전체 합계" : "우리 팀 전체";
+  $("#suspectTarget").replaceChildren(
+    new Option(allLabel, ""),
+    ...state.players.map((name) => new Option(name, name))
+  );
+  $("#suspectScore").value = "";
+  $("#suspectResult").innerHTML = "";
+  renderSuspectCurrent();
+  show("#suspectModal");
+}
+
+function getSuspectCurrent() {
+  const player = $("#suspectTarget").value;
+  return player ? safeInt(state.totals[player]) : sumScores(state.players, state.totals);
+}
+
+function renderSuspectCurrent() {
+  $("#suspectCurrent").textContent = `${getSuspectCurrent()}점`;
+  $("#suspectResult").innerHTML = "";
+}
+
+function runSuspectSearch() {
+  const actual = $("#suspectScore").value.replace(/[^0-9]/g, "");
+  if (!actual) return alert("게임에서 확인한 실제 점수를 적어주세요.");
+
+  const diff = Number(actual) - getSuspectCurrent();
+  suspects = null;
+  $("#suspectResult").innerHTML = diff === 0
+    ? `<p class="suspect-gap">점수가 딱 맞아요! 🎉</p>`
+    : buildSuspectResult(diff, $("#suspectTarget").value);
+  $("#gameLog").innerHTML = buildLogHTML();
+}
+
 function resetAll() {
   if (!confirm("현재 점수판의 모든 데이터를 초기화하시겠습니까?")) return;
+  editing = null;
   state = createState(state.mode);
   saveState();
   render();
@@ -512,8 +829,13 @@ function renderStatus() {
     : `진행: ${state.history.length}판 · 남은 판 ${getRemainingGames()}판`;
 
   $$("#scoreInputs input, #clearInputs, #mapGroups button, #mapSelect, #randomMapSelect").forEach((el) => {
-    el.disabled = finished;
+    el.disabled = isInputLocked();
   });
+
+  $("#scoreTitle").textContent = editing ? `${editing.index + 1}판 수정` : "순위 입력";
+  $("#addRound").textContent = editing ? "수정 저장" : "점수 추가";
+  $("#cancelEdit").classList.toggle("hidden", !editing);
+  $("#scoreCard").classList.toggle("editing", Boolean(editing));
 }
 
 function createPlayerInput(index) {
@@ -529,9 +851,12 @@ function createScoreInput(index) {
   const wrap = createElement("div", "input-wrap");
   const label = createElement("div", "label big-label", state.players[index] || getMode().slots[index]);
   const input = document.createElement("input");
+  input.setAttribute("aria-label", `${label.textContent} 순위`);
   input.oninput = updateAddButton;
   input.onkeydown = (e) => onScoreKeydown(e, index);
-  wrap.append(label, input);
+  const check = createElement("div", "score-check");
+  check.setAttribute("aria-live", "polite");
+  wrap.append(label, input, check);
   return wrap;
 }
 
@@ -540,7 +865,7 @@ function onScoreKeydown(e, index) {
     e.preventDefault();
     const next = $$("#scoreInputs input")[index + 1];
     if (next) next.focus();
-    else if (!$("#addRound").disabled) addRound();
+    else if (!$("#addRound").disabled) submitRound();
   } else if (e.key === "Escape") {
     e.preventDefault();
     clearScoreInputs();
@@ -650,13 +975,17 @@ function buildLogEntry(round, index) {
     });
 
   return `
-    <div class="log-entry">
+    <div class="log-entry ${editing?.index === index ? "editing" : ""}" data-entry="${index}">
       <div class="log-head">
         <div class="log-title-group">
           <div class="log-badge">${index + 1}판 [ ${escapeHTML(round.map || "맵 미지정")} ]</div>
+          ${isSuspect(index) ? '<span class="suspect-badge">🔍 의심</span>' : ""}
           ${teamScore}
         </div>
-        <button class="del-btn" data-round="${index}">삭제</button>
+        <div class="log-actions">
+          <button class="edit-btn" data-edit="${index}">수정</button>
+          <button class="del-btn" data-round="${index}">삭제</button>
+        </div>
       </div>
       <div class="log-body">${lines.join("<br>")}</div>
     </div>`;
@@ -889,6 +1218,7 @@ function importPack(pack) {
   if (typeof pack.settlePhoto === "string") localStorage.setItem(PHOTO_KEY, pack.settlePhoto);
   else localStorage.removeItem(PHOTO_KEY);
 
+  editing = null;
   state = normalizeState(data, state.mode);
   saveState();
   render();
@@ -962,7 +1292,8 @@ function bindEvents() {
 
     "#savePlayers": registerPlayers,
     "#editPlayers": editPlayers,
-    "#addRound": addRound,
+    "#addRound": submitRound,
+    "#cancelEdit": finishEditing,
     "#clearInputs": clearScoreInputs,
     "#undoRound": undoRound,
     "#resetAll": resetAll,
@@ -973,6 +1304,13 @@ function bindEvents() {
     "#openTermsBtn": (e) => { e.preventDefault(); show("#termsModal"); },
     "#btnLandingGuide": () => show("#guideModal"),
     "#btnScoreGuide": () => show("#guideModal"),
+    "#btnUpdates": openUpdates,
+    "#btnCheckUpdate": checkUpdate,
+    "#btnReloadLatest": reloadLatest,
+    "#closeUpdates": () => hide("#updateModal"),
+    "#btnSuspect": openSuspectModal,
+    "#btnFindSuspect": runSuspectSearch,
+    "#closeSuspect": () => hide("#suspectModal"),
     "#closeGuide": () => hide("#guideModal"),
     "#closeTermsBtn": () => hide("#termsModal"),
     "#btnExportImage": exportReceiptImage,
@@ -1003,8 +1341,19 @@ function bindEvents() {
     if (link) showPlayerProfile(link.dataset.player);
   };
   $("#gameLog").onclick = (e) => {
-    const button = e.target.closest("[data-round]");
-    if (button) deleteRound(Number(button.dataset.round));
+    const editButton = e.target.closest("[data-edit]");
+    if (editButton) startEditRound(Number(editButton.dataset.edit));
+    const deleteButton = e.target.closest("[data-round]");
+    if (deleteButton) deleteRound(Number(deleteButton.dataset.round));
+  };
+  $("#suspectTarget").onchange = renderSuspectCurrent;
+  $("#suspectScore").onkeydown = (e) => { if (e.key === "Enter") runSuspectSearch(); };
+  $("#suspectResult").onclick = (e) => {
+    const button = e.target.closest("[data-suspect], [data-repeated]");
+    if (!button) return;
+    hide("#suspectModal");
+    if (button.dataset.repeated) deleteRound(Number(button.dataset.repeated));
+    else startEditRound(Number(button.dataset.suspect));
   };
   $("#profileContent").onclick = (e) => {
     const button = e.target.closest("[data-copy-player]");
@@ -1015,7 +1364,10 @@ function bindEvents() {
 document.addEventListener("DOMContentLoaded", () => {
   loadCustomSettings();
   bindEvents();
+  bindRecords();
   renderThemeToggle();
+  renderUpdateBadge();
+  $("#appVersion").textContent = APP_VERSION;
   $("#btnCivilMode").classList.toggle("hidden", !CIVIL_ENABLED);
   $("#btnLandingPinball").classList.toggle("hidden", !CIVIL_ENABLED);
   document.addEventListener("touchstart", () => {}, { passive: true });
