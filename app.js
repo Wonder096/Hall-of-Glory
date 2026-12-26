@@ -276,8 +276,7 @@ function initTabs() {
     tabs = [];
   }
 
-  activeTabId = localStorage.getItem(ACTIVE_TAB_KEY);
-  if (!getActiveTab()) activeTabId = null;
+  activeTabId = null;
   openActiveTab();
 }
 
