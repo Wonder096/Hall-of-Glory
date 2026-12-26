@@ -1112,6 +1112,7 @@ function settle() {
 
   $("#receiptArea").innerHTML = buildReceiptHTML();
   show("#resultModal");
+  renderReport();
   $(".result-scroll").scrollTop = 0;
 }
 
