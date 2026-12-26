@@ -799,9 +799,9 @@ input:focus {
 
 .map-group-beginner.active,
 .map-group-beginner.active:hover:not(:disabled) {
-  background-color: var(--canola);
+  background-color: #2f855a;
   border-color: var(--ink);
-  color: var(--ink);
+  color: #fff;
 }
 
 .map-group-hardcore.active,
@@ -1585,6 +1585,33 @@ input[type="file"].fileHidden {
   margin: 8px 0;
   font-weight: 600;
   color: var(--danger-text);
+}
+
+.capture-box {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--bg-inner);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.modal-body #captureStatus {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+#captureStatus.error {
+  color: var(--danger-text);
+}
+
+#captureView canvas {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 8px;
 }
 
 .modal-body .record-done {
