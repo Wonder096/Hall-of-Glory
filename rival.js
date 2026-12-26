@@ -185,6 +185,7 @@ function buildRivalBody() {
     ${news ? `<p class="rival-news ${news.isUp ? "up" : "down"}">${news.text}</p>` : ""}
     <p class="rival-headline" aria-live="polite">${getRivalHeadline(status)}</p>
     <p class="rival-advice">${getRivalAdvice(status)}</p>
+    ${buildComboGuide(status)}
     <table class="guide-table record-table rival-table ${isAverageBase() ? "average" : ""}">
       <thead>
         <tr>
