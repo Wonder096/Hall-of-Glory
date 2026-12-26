@@ -971,6 +971,9 @@ function bindEvents() {
     "#importData": () => $("#importFile").click(),
 
     "#openTermsBtn": (e) => { e.preventDefault(); show("#termsModal"); },
+    "#btnLandingGuide": () => show("#guideModal"),
+    "#btnScoreGuide": () => show("#guideModal"),
+    "#closeGuide": () => hide("#guideModal"),
     "#closeTermsBtn": () => hide("#termsModal"),
     "#btnExportImage": exportReceiptImage,
     "#btnCopyText": copyReceiptText,
