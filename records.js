@@ -80,6 +80,22 @@ function parseRecords(text) {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+function findBrokenLines(text) {
+  let hasDate = false;
+  return text.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => line.trim()).filter((line) => {
+    if (!line) return false;
+    if (parseDateLine(line)) {
+      hasDate = true;
+      return false;
+    }
+    return !hasDate || !parseGuildLine(line);
+  });
+}
+
+function mergeWeek(weeks, week) {
+  return [week, ...weeks.filter(({ date }) => date !== week.date)].sort((a, b) => b.date.localeCompare(a.date));
+}
+
 function serializeRecords(weeks) {
   return weeks
     .map(({ date, guilds }) => [date, ...guilds.map(({ name, score }) => `${name} / ${score}`)].join("\n"))
@@ -95,14 +111,23 @@ async function openRecords() {
   show("#recordsModal");
 
   try {
-    const response = await fetch(`${RECORDS_FILE}?t=${Date.now()}`, { cache: "no-store" });
-    if (!response.ok) throw new Error(response.status);
-    records = parseRecords(await response.text());
+    records = parseRecords(await loadRecordsText());
     renderRecords();
   } catch {
     $("#recordsContent").innerHTML =
       `<p class="records-empty">기록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어주세요.</p>`;
   }
+}
+
+async function loadRecordsText() {
+  if (getGithubToken()) {
+    try {
+      return (await readGithubRecords()).text;
+    } catch {}
+  }
+  const response = await fetch(`${RECORDS_FILE}?t=${Date.now()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(response.status);
+  return response.text();
 }
 
 function renderRecords() {
@@ -279,8 +304,21 @@ function openRecordForm() {
   hide("#btnAddRecord");
   show("#recordForm");
   resetCapture();
-  renderRecordPreview();
+  renderGithubState();
+  fillExistingWeek();
   $("#recordForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+let filledText = "";
+
+function fillExistingWeek() {
+  const isUntouched = !$("#recordText").value.trim() || $("#recordText").value === filledText;
+  if (isUntouched) {
+    const week = records.find(({ date }) => date === $("#recordDate").value);
+    filledText = week ? week.guilds.map(({ name, score }) => `${name} / ${score}`).join("\n") : "";
+    $("#recordText").value = filledText;
+  }
+  renderRecordPreview();
 }
 
 function readRecordForm() {
@@ -292,7 +330,7 @@ function renderRecordPreview() {
   const { date, guilds, errors } = readRecordForm();
   const messages = [];
   if (date && new Date(`${date}T00:00:00`).getDay() !== 6) messages.push("토요일이 아닌 날짜예요.");
-  if (records.some((week) => week.date === date)) messages.push("이미 기록이 있는 날이라, 받으면 새 내용으로 바뀌어요.");
+  if (records.some((week) => week.date === date)) messages.push("이미 기록이 있는 날이에요. 저장하면 지금 적힌 내용으로 바뀌어요.");
   errors.forEach((line) => messages.push(/^\/\s*\d+$/.test(line) ? `길드 이름을 적어주세요: ${line}` : `읽을 수 없는 줄: ${line}`));
   if (guilds.length && guilds.length < CUT_RANK) messages.push(`${guilds.length}개만 적혀 있어요. 5등까지 적어야 5등 컷이 나와요.`);
 
@@ -300,31 +338,42 @@ function renderRecordPreview() {
   $("#recordPreview").innerHTML =
     (rows.length ? `<ol>${rows.join("")}</ol>` : "")
     + messages.map((message) => `<p>${escapeHTML(message)}</p>`).join("");
-  $("#btnDownloadRecord").disabled = !date || !guilds.length || errors.length > 0;
+  const isIncomplete = !date || !guilds.length || errors.length > 0;
+  $("#btnDownloadRecord").disabled = isIncomplete;
+  $("#btnPublishRecord").disabled = isIncomplete;
 }
 
 function downloadRecords() {
   const { date, guilds } = readRecordForm();
   rememberGuilds(guilds);
-  records = [{ date, guilds }, ...records.filter((week) => week.date !== date)]
-    .sort((a, b) => b.date.localeCompare(a.date));
-  recordIndex = records.findIndex((week) => week.date === date);
+  records = mergeWeek(records, { date, guilds });
 
   const url = URL.createObjectURL(new Blob([serializeRecords(records)], { type: "text/plain;charset=utf-8" }));
   downloadFile(url, RECORDS_FILE);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showSavedWeek(date);
+  showRecordDone("받은 records.txt를 GitHub에 올리면 모두에게 보여요. 올리기 전까지는 이 화면에서만 보여요. 파일 이름이 records (1).txt처럼 됐다면 records.txt로 바꿔서 올려주세요.");
+}
+
+function showSavedWeek(date) {
+  recordIndex = records.findIndex((week) => week.date === date);
   renderRecords();
   $$("#recordPreview p").forEach((message) => message.remove());
+}
+
+function showRecordDone(message) {
+  $("#recordDone").textContent = message;
   show("#recordDone");
 }
 
 function bindRecords() {
   bindCapture();
+  bindGithub();
   $("#btnRecords").onclick = openRecords;
   $("#closeRecords").onclick = () => hide("#recordsModal");
   $("#btnAddRecord").onclick = openRecordForm;
   $("#btnDownloadRecord").onclick = downloadRecords;
-  $("#recordDate").oninput = renderRecordPreview;
+  $("#recordDate").oninput = fillExistingWeek;
   $("#recordText").oninput = renderRecordPreview;
   $("#recordsContent").onclick = (e) => {
     const button = e.target.closest("[data-week]");
