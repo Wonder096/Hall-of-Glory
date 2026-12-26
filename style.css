@@ -29,6 +29,7 @@
   --transition: all 0.2s ease;
   --line: #4b2e2b;
   --danger-text: #c23a2e;
+  --good-text: #1f7a4c;
   --blue-text: #2f66cf;
   --red-soft: #ffe3de;
   --blue-soft: #dfe9ff;
@@ -65,6 +66,7 @@ html[data-theme="dark"] {
   --primary-soft: #a9c4ff;
   --accent: #ffd95c;
   --danger-text: #ffaba1;
+  --good-text: #8fe3b4;
   --blue-text: #a9c4ff;
   --red-soft: #533353;
   --blue-soft: #2f4a8f;
@@ -1904,6 +1906,190 @@ input[type="file"].fileHidden {
   color: var(--text);
 }
 
+.round-goal:not(:empty) {
+  padding: 2px 12px;
+  background: var(--bg-card);
+  border-radius: 99px;
+  font-size: 14px;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.rival-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 99px;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.rival-toggle:hover {
+  background: transparent;
+  transform: none;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 66px;
+  height: 30px;
+  background: var(--off-deep);
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  transition: background 0.25s;
+}
+
+[aria-checked="true"] > .switch {
+  background: var(--canola);
+}
+
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.5, 1.6, 0.5, 1);
+}
+
+[aria-checked="true"] > .switch .switch-knob {
+  transform: translateX(34px);
+}
+
+.switch-state {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  line-height: 26px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+[aria-checked="true"] > .switch .switch-state {
+  right: auto;
+  left: 10px;
+  color: var(--ink);
+}
+
+.rival-bases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rival-bases .btn-sm {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.rival-bases .ghost.active {
+  background: var(--sky);
+  border-color: var(--line);
+}
+
+.rival-subtitle {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.rival-rounds {
+  position: relative;
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+}
+
+.round-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-card);
+}
+
+.round-table td {
+  white-space: nowrap;
+}
+
+.round-table .future {
+  color: var(--muted);
+}
+
+.rival-headline {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.rival-headline b {
+  color: var(--primary-soft);
+}
+
+.rival-advice {
+  margin: 6px 0 14px;
+  word-break: keep-all;
+}
+
+.rival-note {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.rival-news {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 800;
+  animation: rivalPop 0.6s cubic-bezier(0.4, 1.7, 0.5, 1);
+}
+
+.rival-news.up {
+  background: var(--canola);
+  color: var(--ink);
+}
+
+.rival-news.down {
+  background: var(--red-soft);
+  color: var(--danger-text);
+}
+
+.rival-table .ahead {
+  font-weight: 800;
+  color: var(--good-text);
+}
+
+.rival-table .behind {
+  font-weight: 800;
+  color: var(--danger-text);
+}
+
+.rival-table .our-row td {
+  background: var(--canola-soft);
+  font-weight: 800;
+}
+
+@keyframes rivalPop {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
 .suspect-badge {
   padding: 4px 8px;
   background: var(--red-soft);
@@ -2634,6 +2820,17 @@ input[type="file"].fileHidden {
   .game-log-scroll { max-height: 500px; }
 }
 @media (max-width: 520px) {
+  .round-table { font-size: 13px; }
+  .rival-table.average td:nth-child(2) {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .rival-table.average th { font-size: 11px; }
+  .record-table.round-table th {
+    padding: 9px 4px;
+    font-size: 11px;
+  }
+  .record-table.round-table td { padding: 9px 4px; }
   .zone-title { font-size: 28px; }
   .zone-row { gap: 4px; }
   .zone-name {
