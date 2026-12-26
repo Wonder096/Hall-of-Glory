@@ -141,6 +141,12 @@ body.in-app::before {
   filter: blur(9px) var(--photo);
 }
 
+body.in-zone::before {
+  filter: blur(5px) var(--photo);
+  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg");
+  inset: -20px;
+}
+
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--primary);
@@ -331,6 +337,9 @@ a:focus-visible {
   font-size: 25px;
   font-weight: 800;
   font-synthesis: none;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  white-space: nowrap;
 }
 
 .landing-btn small {
@@ -773,6 +782,232 @@ input:focus {
 .round-check small {
   font-size: 13px;
   font-weight: 500;
+}
+
+.zone-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 12px;
+  animation: fadeIn 0.3s ease;
+}
+
+.zone-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 800;
+  font-synthesis: none;
+}
+
+.zone-status {
+  min-height: 26px;
+  margin: 4px 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.zone-map {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.zone-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+button.zone {
+  position: relative;
+  display: flex;
+  flex: 0 1 200px;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  transition: transform 0.25s ease, scale 0.25s ease, opacity 0.35s ease;
+}
+
+button.zone:hover {
+  background: none;
+  transform: none;
+}
+
+button.zone.open:hover .medal {
+  transform: translateY(-5px) rotate(-5deg);
+}
+
+.zone-medal {
+  position: relative;
+  display: block;
+  width: min(128px, 21vw);
+}
+
+.medal {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 5px 5px rgba(75, 46, 43, 0.28));
+  transition: transform 0.25s ease;
+}
+
+.zone-name {
+  position: relative;
+  margin-top: -10px;
+  padding: 5px 16px;
+  background: var(--zone);
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.zone.open .zone-name {
+  background: #fff;
+  box-shadow: 0 4px 0 var(--zone);
+}
+
+.zone.locked .medal {
+  filter: grayscale(0.25) brightness(0.86);
+}
+
+.zone.locked .zone-name {
+  background: #d9d5cf;
+  color: #5e5250;
+}
+
+.zone-lock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-size: min(18px, 3.2vw);
+}
+
+.zone-soon {
+  margin-top: 4px;
+  padding: 0 8px;
+  background: var(--strip);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.zone.open .medal {
+  animation: zoneFloat 2.6s ease-in-out infinite;
+}
+
+.zone.shake {
+  animation: zoneShake 0.4s ease;
+}
+
+.zone-view.entering .zone:not(.chosen) {
+  opacity: 0;
+  scale: 0.8;
+}
+
+.zone-view.entering > :not(.zone-map, .zone-status) {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.zone.chosen {
+  z-index: 2;
+}
+
+.zone.chosen .medal {
+  animation: zoneChosen 1s cubic-bezier(0.4, 1.4, 0.5, 1) forwards;
+}
+
+.zone-burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+}
+
+.zone-burst i {
+  position: absolute;
+  width: 22px;
+  height: 11px;
+  margin: -5px -11px;
+  background: linear-gradient(100deg, #ffd84a, #f5ae1c);
+  border-radius: 100% 10% 100% 10%;
+  animation: zonePetal 0.9s ease-out forwards;
+}
+
+.zone-wave {
+  position: fixed;
+  z-index: 3000;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  background: var(--zone);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: zoneWave 0.5s ease-in 0.52s both;
+}
+
+.zone-wave.leaving {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes zoneFloat {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes zoneShake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+@keyframes zoneChosen {
+  40% { transform: scale(1.4) rotate(-10deg); }
+  to { transform: scale(1.3) rotate(360deg); }
+}
+
+@keyframes zonePetal {
+  from { transform: rotate(var(--angle)) translateX(20px) scale(0.4); opacity: 1; }
+  to { transform: rotate(calc(var(--angle) + 40deg)) translateX(150px) scale(1.2); opacity: 0; }
+}
+
+@keyframes zoneWave {
+  from { transform: scale(0); }
+  to { transform: scale(130); }
+}
+
+.zone-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 4px 6px;
+  background: var(--bg-card);
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.zone-badge .medal {
+  width: 38px;
+  filter: none;
 }
 
 .map-groups {
@@ -2352,6 +2587,14 @@ input[type="file"].fileHidden {
   .game-log-scroll { max-height: 500px; }
 }
 @media (max-width: 520px) {
+  .zone-title { font-size: 28px; }
+  .zone-row { gap: 4px; }
+  .zone-name {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  .zone-soon { font-size: 11px; }
+  .brand h1 { font-size: 28px; }
   .cut-tiles { grid-template-columns: 1fr; }
   .cut-tile {
     display: grid;
@@ -2385,7 +2628,7 @@ input[type="file"].fileHidden {
 
 @media (max-width: 860px) {
   .site-footer { background: var(--bg-card); }
-  body:not(.in-app)::before {
+  body:not(.in-app, .in-zone)::before {
     inset: 0 0 auto;
     height: min(90vw, 52vh);
   }
