@@ -218,8 +218,16 @@ function copyPointSettings() {
   };
 }
 
-function createState(mode, players = Array(MODES[mode].rosterSize).fill("")) {
-  return { mode, players, totals: {}, history: [], mapGroup: DEFAULT_MAP_GROUP, settings: copyPointSettings() };
+function createState(mode, players = Array(MODES[mode].rosterSize).fill(""), zone = null) {
+  return {
+    mode,
+    players,
+    totals: {},
+    history: [],
+    zone,
+    mapGroup: zone || DEFAULT_MAP_GROUP,
+    settings: copyPointSettings(),
+  };
 }
 
 function normalizeState(data, mode) {
@@ -231,6 +239,7 @@ function normalizeState(data, mode) {
   if (Array.isArray(data?.history)) result.history = data.history;
   if (data?.settings?.goalPoints && data.settings.retaPoints) result.settings = data.settings;
   if (MAP_GROUPS[data?.mapGroup]) result.mapGroup = data.mapGroup;
+  if (MAP_GROUPS[data?.zone]) result.zone = result.mapGroup = data.zone;
   return result;
 }
 
@@ -259,12 +268,15 @@ function showLanding() {
   renderLandingTabs();
   show("#landingView");
   hide("#mainAppView");
-  document.body.classList.remove("in-app");
+  hide("#zoneView");
+  document.body.classList.remove("in-app", "in-zone");
 }
 
 function showApp() {
   hide("#landingView");
+  hide("#zoneView");
   show("#mainAppView");
+  document.body.classList.remove("in-zone");
   document.body.classList.add("in-app");
 }
 
@@ -306,14 +318,14 @@ function selectTab(id) {
   openActiveTab();
 }
 
-function createTab(mode, players) {
+function createTab(mode, players, zone) {
   const id = `tab_${Date.now()}`;
-  tabs.push({ id, name: `${tabs.length + 1}번째 ${MODES[mode].tabTitle}`, mode });
+  tabs.push({ id, name: `${tabs.length + 1}번째 ${zone ? getZone(zone).name : MODES[mode].tabTitle}`, mode });
   activeTabId = id;
   saveTabs();
 
   editing = null;
-  state = createState(mode, players);
+  state = createState(mode, players, zone);
   saveState();
 
   showApp();
@@ -456,7 +468,8 @@ function renderMapPicker() {
   const { maps, hasRandomMap: groupHasRandomMap } = MAP_GROUPS[state.mapGroup];
   const canUseRandom = hasRandomMap && groupHasRandomMap;
 
-  const buttons = Object.entries(MAP_GROUPS).map(([group, { label }]) => {
+  const groups = Object.entries(MAP_GROUPS).filter(([, { zoneOnly }]) => !zoneOnly);
+  const buttons = groups.map(([group, { label }]) => {
     const isActive = group === state.mapGroup;
     const button = createElement(
       "button",
@@ -467,6 +480,7 @@ function renderMapPicker() {
     button.onclick = () => selectMapGroup(group);
     return button;
   });
+  $("#mapGroups").classList.toggle("hidden", Boolean(state.zone));
   $("#mapGroups").replaceChildren(...buttons);
 
   const selectableMaps = canUseRandom ? [RANDOM_MAP, ...maps] : [...maps];
@@ -585,7 +599,10 @@ function tokenFrom({ rank, re, x }) {
 function startEditRound(index) {
   const round = state.history[index];
   const map = round.map || "";
-  const group = Object.keys(MAP_GROUPS).find((key) => MAP_GROUPS[key].maps.includes(map));
+  const selectableGroups = state.zone
+    ? [state.zone]
+    : [state.mapGroup, ...Object.keys(MAP_GROUPS).filter((key) => !MAP_GROUPS[key].zoneOnly)];
+  const group = selectableGroups.find((key) => MAP_GROUPS[key].maps.includes(map));
 
   editing = {
     index,
@@ -793,7 +810,7 @@ function runSuspectSearch() {
 function resetAll() {
   if (!confirm("현재 점수판의 모든 데이터를 초기화하시겠습니까?")) return;
   editing = null;
-  state = createState(state.mode);
+  state = createState(state.mode, undefined, state.zone);
   saveState();
   render();
 }
@@ -803,6 +820,7 @@ function render() {
   const registered = isRegistered();
 
   $("#registerHint").textContent = getMode().registerHint;
+  renderZoneBadge();
   $("#registerCard").classList.toggle("hidden", registered);
   $("#mainBoard").classList.toggle("hidden", !registered);
   $("#editPlayers").classList.toggle("hidden", !registered);
@@ -817,6 +835,14 @@ function render() {
   renderMapPicker();
   renderStatus();
   updateAddButton();
+}
+
+function renderZoneBadge() {
+  const zone = state.zone && getZone(state.zone);
+  $("#zoneBadge").classList.toggle("hidden", !zone);
+  if (!zone) return;
+  $("#zoneBadge").style.setProperty("--zone", zone.color);
+  $("#zoneBadge").innerHTML = `${buildMedal(zone)}<span>${zone.name}</span>`;
 }
 
 function renderStatus() {
@@ -1281,7 +1307,8 @@ function saveSettings() {
 
 function bindEvents() {
   const clickHandlers = {
-    "#btnOccMode": () => createTab("occ"),
+    "#btnOccMode": showZones,
+    "#btnZoneBack": showLanding,
     "#btnCivilMode": () => createTab("civil"),
     "#themeToggle": toggleTheme,
     "#landingPrev": () => goToLandingPage(landingPage - 1),
