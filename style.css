@@ -105,7 +105,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("my-bg-wide.jpg") left center / cover;
+  background: url("my-bg-wide.jpg?v=2") left center / cover;
   filter: var(--photo);
   transition: filter 0.6s ease;
 }
@@ -137,13 +137,13 @@ html[data-theme="dark"] body::after {
 
 body.in-app::before {
   inset: -30px;
-  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg");
+  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg?v=2");
   filter: blur(9px) var(--photo);
 }
 
 body.in-zone::before {
   filter: blur(5px) var(--photo);
-  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg");
+  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg?v=2");
   inset: -20px;
 }
 
