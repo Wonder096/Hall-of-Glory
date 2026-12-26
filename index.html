@@ -22,7 +22,7 @@
       document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
 </head>
 <body>
   <div id="landingView" class="landing-wrap">
@@ -221,7 +221,7 @@
           <li>끝나고 점수가 안 맞으면 최근 기록의 <strong>의심 판 찾기</strong>로 틀린 판을 찾아보세요.</li>
           <li><kbd>Enter</kbd>를 누르면 다음 칸으로 넘어가고, 마지막 칸에서는 점수가 추가돼요.</li>
           <li><kbd>Esc</kbd>를 누르면 입력한 순위가 모두 지워져요.</li>
-          <li>지혜의 존 순위 입력 칸 위에서 <strong>5등 컷 도전</strong>을 켜면 판마다 지난 1~5등과 점수 차이를 볼 수 있어요. 5등을 넘으면 다음 목표가 4등으로 바뀌어요.</li>
+          <li>지혜의 존 순위 입력 칸 위에서 <strong>5등 컷 도전</strong>을 켜면 판마다 지난 1~5등과 점수 차이를 볼 수 있어요. 5등을 넘으면 다음 목표가 4등으로 바뀌어요. 켠 채로 정산하면 점수 차이 그래프와 맵 분석도 나와요.</li>
           <li>순위표에서 닉네임을 누르면 선수별 기록을 볼 수 있어요.</li>
           <li>잘못 넣은 판은 최근 기록의 <strong>수정</strong>으로 고치고, <strong>삭제</strong>로 지워요.</li>
         </ul>
@@ -322,6 +322,7 @@
     <div class="modal-box result-modal-box">
       <div class="result-scroll">
         <div id="receiptArea" class="receipt-area"></div>
+        <div id="matchReport" class="match-report"></div>
       </div>
       <div class="row mt-24">
         <button id="btnExportImage" class="primary">📸 이미지로 저장</button>
@@ -420,13 +421,14 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=21"></script>
-  <script src="zones.js?v=21"></script>
-  <script src="app.js?v=21"></script>
-  <script src="pinball.js?v=21"></script>
-  <script src="records.js?v=21"></script>
-  <script src="github.js?v=21"></script>
-  <script src="rival.js?v=21"></script>
-  <script src="capture.js?v=21"></script>
+  <script src="config.js?v=22"></script>
+  <script src="zones.js?v=22"></script>
+  <script src="app.js?v=22"></script>
+  <script src="pinball.js?v=22"></script>
+  <script src="records.js?v=22"></script>
+  <script src="github.js?v=22"></script>
+  <script src="rival.js?v=22"></script>
+  <script src="report.js?v=22"></script>
+  <script src="capture.js?v=22"></script>
 </body>
 </html>
