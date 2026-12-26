@@ -1,27 +1,52 @@
 <!doctype html>
-<html lang="ko" data-theme="dark">
+<html lang="ko">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Hall of Glory</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
+    } catch {}
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  
   <div id="landingView" class="landing-wrap">
+    <div class="petals" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
     <div class="landing-content">
-      <h1 class="landing-title">테일즈런너 점령&amp;내전 점수 계산기</h1>
-      <h2 class="landing-subtitle">Hall of Glory</h2>
-      <p class="landing-author">제작 : Xesi</p>
-      
+      <h1 class="landing-title">테일즈런너<br>점령전 점수 계산기</h1>
+      <p class="landing-subtitle">Hall of Glory</p>
+
       <div class="landing-actions">
-        <button id="btnOccMode" class="landing-btn btn-occ">점령 점수 계산<br><small>(개인전 4인)</small></button>
-        <button id="btnCivilMode" class="landing-btn btn-civil">내전 점수 계산<br><small>(팀전 8인)</small></button>
+        <button id="btnOccMode" class="landing-btn btn-occ">점령 점수 계산<small>(초심/지혜)</small></button>
+        <button id="btnCivilMode" class="landing-btn btn-civil hidden">내전 점수 계산<small>팀전 8인</small></button>
       </div>
 
-      <div class="landing-admin-box hidden">
-        <button id="btnLandingSettings" class="admin-text-btn btn-setting">⚙️ 점수 설정</button>
-        <button id="btnLandingPinball" class="admin-text-btn btn-pinball">🎲 내전 핀볼</button>
+      <div id="landingTabs" class="landing-tabs hidden">
+        <div class="landing-tabs-title">기존 점수판 이어하기</div>
+        <div class="landing-pager">
+          <button id="landingPrev" class="ghost pager-arrow" aria-label="이전 페이지">‹</button>
+          <div id="landingTabList" class="landing-tab-list"></div>
+          <button id="landingNext" class="ghost pager-arrow" aria-label="다음 페이지">›</button>
+        </div>
+        <div id="landingPages" class="pager-numbers"></div>
+      </div>
+
+      <div class="landing-admin-box">
+        <button id="btnLandingSettings" class="admin-btn">🔒 사이트 설정</button>
+        <button id="btnLandingPinball" class="admin-btn hidden">🔒 핀볼</button>
+        <button id="themeToggle" class="theme-toggle" role="switch" aria-checked="false">
+          다크 모드
+          <span class="theme-track" aria-hidden="true">
+            <span class="theme-state">OFF</span>
+            <span class="theme-knob"></span>
+          </span>
+        </button>
       </div>
     </div>
   </div>
@@ -42,7 +67,7 @@
       </div>
       <div id="playerInputs" class="grid-wrap"></div>
       <div class="row">
-        <button id="savePlayers" class="primary">등록 완료</button>
+        <button id="savePlayers" class="btn-main">등록 완료</button>
       </div>
     </section>
 
@@ -51,54 +76,16 @@
         <div class="card-head">
           <h2>순위 입력</h2>
         </div>
+        <div id="mapGroups" class="map-groups"></div>
         <select id="mapSelect" class="map-select">
           <option value="">맵을 선택해주세요</option>
-          <option value="랜덤">랜덤</option>
-          <option value="피터팬-시계탑의 거리">피터팬-시계탑의 거리</option>
-          <option value="미지의 섬으로">미지의 섬으로</option>
-          <option value="진격의 삐에로">진격의 삐에로</option>
-          <option value="흥부와 놀부1">흥부와 놀부1</option>
-          <option value="흥부와 놀부2">흥부와 놀부2</option>
-          <option value="피노키오의 모험">피노키오의 모험</option>
-          <option value="인어공주">인어공주</option>
-          <option value="복숭아 동자">복숭아 동자</option>
-          <option value="알라딘(E)">알라딘(E)</option>
-          <option value="설녀를 찾아서">설녀를 찾아서</option>
-          <option value="피리부는 사나이">피리부는 사나이</option>
-          <option value="해와 달">해와 달</option>
-          <option value="슈퍼점프 EASY">슈퍼점프 EASY</option>
-          <option value="(HC) 트레이닝 허들">(HC) 트레이닝 허들</option>
-          <option value="(HC) 닥터헬 연구소">(HC) 닥터헬 연구소</option>
-          <option value="(HC) 트레이닝 MIX">(HC) 트레이닝 MIX</option>
-          <option value="(HC) 트레이닝 스피드">(HC) 트레이닝 스피드</option>
-          <option value="(HC) 박스 위를 샤샤샤">(HC) 박스 위를 샤샤샤</option>
-          <option value="(HC) 초초초스피드">(HC) 초초초스피드</option>
-          <option value="(HC) 바람의 나라">(HC) 바람의 나라</option>
-          <option value="(HC) 앙리성 지하감옥">(HC) 앙리성 지하감옥</option>
-          <option value="(HC) 이세계 아누비스">(HC) 이세계 아누비스</option>
-          <option value="(HC) 이세계 아누비스EX">(HC) 이세계 아누비스EX</option>
-          <option value="(HC) 디멘션 : RSP">(HC) 디멘션 : RSP</option>
-          <option value="내 다리 내놔!">내 다리 내놔!</option>
         </select>
         <select id="randomMapSelect" class="map-select hidden">
           <option value="">랜덤으로 나온 맵을 선택해주세요</option>
-          <option value="피터팬-시계탑의 거리">피터팬-시계탑의 거리</option>
-          <option value="미지의 섬으로">미지의 섬으로</option>
-          <option value="진격의 삐에로">진격의 삐에로</option>
-          <option value="흥부와 놀부1">흥부와 놀부1</option>
-          <option value="흥부와 놀부2">흥부와 놀부2</option>
-          <option value="피노키오의 모험">피노키오의 모험</option>
-          <option value="인어공주">인어공주</option>
-          <option value="복숭아 동자">복숭아 동자</option>
-          <option value="알라딘(E)">알라딘(E)</option>
-          <option value="설녀를 찾아서">설녀를 찾아서</option>
-          <option value="피리부는 사나이">피리부는 사나이</option>
-          <option value="해와 달">해와 달</option>
-          <option value="슈퍼점프 EASY">슈퍼점프 EASY</option>
         </select>
         <div id="scoreInputs" class="grid-wrap"></div>
         <div class="row">
-          <button id="addRound" class="primary" disabled>점수 추가</button>
+          <button id="addRound" class="btn-main" disabled>점수 추가</button>
           <button id="clearInputs" class="ghost">다시 입력</button>
           <div class="spacer"></div>
           <span id="playStatus" class="pill"></span>
@@ -117,27 +104,26 @@
     </div>
 
     <section class="card" id="bottomCard">
-      <div class="row">
-        <button id="themeToggle" class="ghost">다크모드: ON</button>
+      <div class="action-bar">
         <button id="editPlayers" class="ghost hidden">닉네임 수정</button>
         <button id="undoRound" class="ghost">되돌리기</button>
-        <div class="spacer"></div>
         <button id="exportData" class="ghost">저장</button>
         <button id="importData" class="ghost">불러오기</button>
-        <button id="settle" class="primary ghost">정산</button>
+        <button id="settle" class="primary">정산</button>
         <button id="resetAll" class="danger">리셋</button>
-        <input id="importFile" type="file" accept="application/json" class="fileHidden" />
       </div>
+      <input id="importFile" type="file" accept="application/json" class="fileHidden" />
     </section>
   </div>
 
-  <div class="footer-info">입력된 점수와 정보는 이용자 본인의 기기에만 안전하게 저장되며, 외부로 무단 수집되지 않습니다. · 제작: Xesi</div>
-  
-  <div class="bottom-links">
-    <span style="color: #fbbf24; font-size: 13.5px; font-weight: 800; cursor: default; margin-right: 6px;">업데이트 버전 : v0.3</span>
-    <a href="#" id="openTermsBtn" class="link-btn">이용약관</a>
-    <a href="https://tr.rhaon.co.kr/community/ucc/ucc/6114?page=2&title=%ED%8C%AC%EC%95%84%ED%8A%B8&sort=like" target="_blank" class="link-btn">배경 출처 [클릭]</a>
-  </div>
+  <footer class="site-footer">
+    <div class="footer-notice">입력된 점수와 정보는 이용자 본인의 기기에만 안전하게 저장되며, 외부로 무단 수집되지 않습니다.</div>
+    <div class="footer-links">
+      <span>제작 : 찬뽀</span>
+      <span>업데이트 버전 : v0.4</span>
+      <a href="#" id="openTermsBtn" class="link-btn">이용약관</a>
+    </div>
+  </footer>
 
   <div id="termsModal" class="modal hidden">
     <div class="modal-overlay"></div>
@@ -150,7 +136,7 @@
         <p><strong>제4조 (책임 제한)</strong><br>본 사이트는 무료로 제공되며, 이용자의 기기 문제나 조작 실수로 인한 데이터 유실에 대해 책임을 지지 않습니다.</p>
       </div>
       <div class="row">
-        <button id="closeTermsBtn" class="primary" style="width: 100%;">확인</button>
+        <button id="closeTermsBtn" class="primary btn-block">확인</button>
       </div>
     </div>
   </div>
@@ -158,10 +144,12 @@
   <div id="resultModal" class="modal hidden">
     <div class="modal-overlay"></div>
     <div class="modal-box result-modal-box">
-      <div id="receiptArea" class="receipt-area"></div>
-      <div class="row" style="margin-top: 24px;">
+      <div class="result-scroll">
+        <div id="receiptArea" class="receipt-area"></div>
+      </div>
+      <div class="row mt-24">
         <button id="btnExportImage" class="primary">📸 이미지로 저장</button>
-        <button id="btnCopyText" class="ghost" style="margin-left: 8px;">📝 텍스트 복사</button>
+        <button id="btnCopyText" class="ghost ml-8">📝 텍스트 복사</button>
         <div class="spacer"></div>
         <button id="closeResult" class="ghost">닫기</button>
       </div>
@@ -169,85 +157,86 @@
   </div>
 
   <div id="profileModal" class="modal hidden">
-    <div class="modal-overlay" id="profileOverlay"></div>
+    <div class="modal-overlay"></div>
     <div class="modal-box profile-box">
       <div id="profileContent"></div>
-      <div class="row" style="margin-top: 24px;">
-        <button id="closeProfile" class="primary" style="width: 100%;">확인</button>
+      <div class="row mt-24">
+        <button id="closeProfile" class="primary btn-block">확인</button>
       </div>
     </div>
   </div>
 
   <div id="settingsModal" class="modal hidden">
     <div class="modal-overlay"></div>
-    <div class="modal-box" style="max-width:400px;">
+    <div class="modal-box settings-box">
       <h2>⚙️ 맞춤 점수 설정</h2>
       <div class="modal-body">
+        <p class="set-notice">📢 변경한 점수는 <strong>새로 만드는 점수판부터</strong> 적용됩니다.<br>이미 만든 점수판은 기존 점수 그대로 유지됩니다.</p>
         <table class="set-table">
           <thead>
             <tr><th>순위</th><th>완주 점수</th><th>리타이어 점수</th></tr>
           </thead>
           <tbody id="setTbody"></tbody>
         </table>
-        <div class="set-row" style="margin-top:16px;">
-          <label style="font-weight:700; font-size:14px; color:var(--text);">초사 점수 (전체 공통)</label>
-          <input type="number" id="setXPoints" style="width:100px; padding:8px; text-align:center;" />
+        <div class="set-row">
+          <label for="setXPoints">초사 점수 (전체 공통)</label>
+          <input type="number" id="setXPoints" />
         </div>
       </div>
       <div class="row">
-        <button id="saveSettingsBtn" class="primary" style="width:100%;">설정 저장</button>
+        <button id="saveSettingsBtn" class="primary btn-block">설정 저장</button>
       </div>
-      <div class="row" style="margin-top:10px;">
-        <button id="closeSettingsBtn" class="ghost" style="width:100%;">닫기</button>
+      <div class="row mt-10">
+        <button id="closeSettingsBtn" class="ghost btn-block">닫기</button>
       </div>
     </div>
   </div>
 
   <div id="pinballModal" class="modal hidden">
     <div class="modal-overlay"></div>
-    <div class="modal-box" style="max-width:520px; padding:0; overflow:hidden; max-height:95vh; display:flex; flex-direction:column;">
-      
-      <div id="pinballInputArea" style="padding:30px;">
-        <h2 style="margin:0 0 16px 0;">🎲 내전 핀볼 (팀 섞기)</h2>
-        <p style="margin-top:0; font-size:13px; color:var(--muted);">참여할 8명의 닉네임을 쉼표(,) 또는 줄바꿈으로 입력하세요.</p>
-        <textarea id="pinballInput" rows="5" style="width:100%; background:var(--bg-inner); color:var(--text); border:1px solid var(--border2); padding:12px; border-radius:8px; outline:none; resize:none; line-height:1.6; font-family:inherit; font-size:15px;"></textarea>
-        
-        <div class="row" style="margin-top:20px;">
-          <button id="runPinballBtn" class="primary btn-pinball" style="width:100%; padding:16px; font-size:16px; color:#fff;">운명의 핀볼 시작!</button>
+    <div class="modal-box pinball-box">
+
+      <div id="pinballInputArea" class="pb-input">
+        <h2>🎲 내전 핀볼 (팀 섞기)</h2>
+        <p>참여할 8명의 닉네임을 쉼표(,) 또는 줄바꿈으로 입력하세요.</p>
+        <textarea id="pinballInput" rows="5"></textarea>
+
+        <div class="row">
+          <button id="runPinballBtn" class="primary btn-pinball btn-block btn-lg">운명의 핀볼 시작!</button>
         </div>
-        <div class="row" style="margin-top:10px;">
-          <button id="closePinballBtn1" class="ghost" style="width:100%;">닫기</button>
+        <div class="row mt-10">
+          <button id="closePinballBtn1" class="ghost btn-block">닫기</button>
         </div>
       </div>
 
-      <div id="pbCanvasWrap" style="display:none; background:#111827; padding:20px; position:relative; flex-shrink:0;">
-        <div style="position:absolute; top:20px; right:20px; z-index:10; display:flex; gap:8px;">
-          <button id="speedPinballAnim" class="ghost" style="background:rgba(255,255,255,0.15); border:none; padding:6px 12px; color:#fff; border-radius:6px; font-size:12px; cursor:pointer;">⏩ 1배속</button>
-          <button id="skipPinballAnim" class="ghost" style="background:rgba(239,68,68,0.3); border:none; padding:6px 12px; color:#fca5a5; border-radius:6px; font-size:12px; cursor:pointer;">⏭️ 스킵</button>
+      <div id="pbCanvasWrap" class="pb-stage hidden">
+        <div class="pb-controls">
+          <button id="speedPinballAnim" class="pb-speed">⏩ 1배속</button>
+          <button id="skipPinballAnim" class="pb-skip">⏭️ 스킵</button>
         </div>
-        <h3 style="text-align:center; color:#fff; font-size:18px; margin:0 0 16px 0; font-weight:800;">운명의 배정 중... 🎲</h3>
-        <canvas id="pbCanvas" style="width:100%; height:650px; display:block; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:var(--bg-card);"></canvas>
+        <h3>운명의 배정 중... 🎲</h3>
+        <canvas id="pbCanvas"></canvas>
       </div>
 
-      <div id="pinballResultArea" style="display:none; padding:30px; overflow-y:auto;">
-        <h2 style="text-align:center; margin:0 0 24px 0; color:var(--accent);">🎉 팀 배정 완료!</h2>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-          <div style="background:rgba(239,68,68,0.05); border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:20px;">
-            <h3 style="color:var(--danger); margin:0 0 16px 0; text-align:center; font-size:16px; font-weight:800;">🔴 RED TEAM</h3>
-            <div id="pbRed" style="text-align:center; font-weight:700; font-size:15px; line-height:2.2; color:var(--text);"></div>
+      <div id="pinballResultArea" class="pb-result hidden">
+        <h2>🎉 팀 배정 완료!</h2>
+        <div class="pb-teams">
+          <div class="pb-team pb-team-red">
+            <h3>🔴 RED TEAM</h3>
+            <div id="pbRed" class="pb-names"></div>
           </div>
-          <div style="background:rgba(59,130,246,0.05); border:1px solid rgba(59,130,246,0.3); border-radius:12px; padding:20px;">
-            <h3 style="color:var(--blue); margin:0 0 16px 0; text-align:center; font-size:16px; font-weight:800;">🔵 BLUE TEAM</h3>
-            <div id="pbBlue" style="text-align:center; font-weight:700; font-size:15px; line-height:2.2; color:var(--text);"></div>
+          <div class="pb-team pb-team-blue">
+            <h3>🔵 BLUE TEAM</h3>
+            <div id="pbBlue" class="pb-names"></div>
           </div>
         </div>
-        
-        <div class="row" style="margin-top:24px;">
-          <button id="applyPinballBtn" class="primary" style="width:100%; padding:14px; font-size:15px; background-color:var(--primary);">✨ 새 [내전 탭] 생성 및 자동 입력</button>
+
+        <div class="row mt-24">
+          <button id="applyPinballBtn" class="primary btn-block btn-md">✨ 새 [내전 탭] 생성 및 자동 입력</button>
         </div>
-        <div class="row" style="margin-top:10px; display:flex; gap:10px;">
-          <button id="copyPinballBtn" class="ghost" style="flex:1;">결과 텍스트 복사</button>
-          <button id="closePinballBtn2" class="ghost" style="flex:1;">닫기</button>
+        <div class="row row-split mt-10">
+          <button id="copyPinballBtn" class="ghost">결과 텍스트 복사</button>
+          <button id="closePinballBtn2" class="ghost">닫기</button>
         </div>
       </div>
 
@@ -255,6 +244,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="pinball.js"></script>
 </body>
 </html>
