@@ -29,6 +29,7 @@ function toDateText(date) {
 
 function getLastSaturday() {
   const date = new Date();
+  date.setHours(date.getHours() - 28, date.getMinutes() - 30);
   date.setDate(date.getDate() - ((date.getDay() + 1) % 7));
   return toDateText(date);
 }
@@ -44,7 +45,7 @@ function parseDateLine(line) {
 function parseGuildLine(line) {
   const text = line.replace(/^\d+\s*(?:등|위|[.)])\s*/, "");
   const match = text.match(/^(.+?)(?:\s*[/|:,\t]\s*|\s+)(\d{1,3}(?:,\d{3})+|\d+)\s*점?$/);
-  if (!match) return null;
+  if (!match || !/[\p{L}\p{N}]/u.test(match[1])) return null;
   return { name: match[1].trim(), score: Number(match[2].replaceAll(",", "")) };
 }
 
@@ -277,6 +278,7 @@ function openRecordForm() {
   hide("#recordDone");
   hide("#btnAddRecord");
   show("#recordForm");
+  resetCapture();
   renderRecordPreview();
   $("#recordForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -291,7 +293,7 @@ function renderRecordPreview() {
   const messages = [];
   if (date && new Date(`${date}T00:00:00`).getDay() !== 6) messages.push("토요일이 아닌 날짜예요.");
   if (records.some((week) => week.date === date)) messages.push("이미 기록이 있는 날이라, 받으면 새 내용으로 바뀌어요.");
-  errors.forEach((line) => messages.push(`읽을 수 없는 줄: ${line}`));
+  errors.forEach((line) => messages.push(/^\/\s*\d+$/.test(line) ? `길드 이름을 적어주세요: ${line}` : `읽을 수 없는 줄: ${line}`));
   if (guilds.length && guilds.length < CUT_RANK) messages.push(`${guilds.length}개만 적혀 있어요. 5등까지 적어야 5등 컷이 나와요.`);
 
   const rows = guilds.map(({ name, score }, i) => `<li>${i + 1}등 ${escapeHTML(name)} <b>${formatNumber(score)}점</b></li>`);
@@ -303,6 +305,7 @@ function renderRecordPreview() {
 
 function downloadRecords() {
   const { date, guilds } = readRecordForm();
+  rememberGuilds(guilds);
   records = [{ date, guilds }, ...records.filter((week) => week.date !== date)]
     .sort((a, b) => b.date.localeCompare(a.date));
   recordIndex = records.findIndex((week) => week.date === date);
@@ -316,6 +319,7 @@ function downloadRecords() {
 }
 
 function bindRecords() {
+  bindCapture();
   $("#btnRecords").onclick = openRecords;
   $("#closeRecords").onclick = () => hide("#recordsModal");
   $("#btnAddRecord").onclick = openRecordForm;
