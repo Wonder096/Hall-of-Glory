@@ -16,26 +16,31 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#ffd321" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
       document.documentElement.dataset.motion = localStorage.getItem("hog_motion_v1") === "off" ? "off" : "on";
       if (document.documentElement.dataset.motion === "on") document.documentElement.dataset.intro = "wait";
       window.addEventListener("load", () => {
-        if (typeof playIntro === "undefined") delete document.documentElement.dataset.intro;
+        if (typeof playIntro !== "undefined") return;
+        delete document.documentElement.dataset.intro;
+        document.documentElement.dataset.ready = "on";
       });
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=34" />
+  <link rel="stylesheet" href="style.css?v=35" />
 </head>
 <body>
   <div id="intro" class="intro" aria-hidden="true">
     <div class="intro-scene">
       <div class="intro-field"></div>
       <div class="intro-lala"></div>
+      <div class="intro-final"></div>
     </div>
-    <div class="intro-leaves"><i style="--x: 12%; --y: -6%; --s: 1; --d: 0s"></i><i style="--x: 26%; --y: 14%; --s: 0.7; --d: 0.1s"></i><i style="--x: 41%; --y: -4%; --s: 1.2; --d: 0.25s"></i><i style="--x: 55%; --y: 18%; --s: 0.8; --d: 0.05s"></i><i style="--x: 68%; --y: -8%; --s: 1; --d: 0.3s"></i><i style="--x: 79%; --y: 10%; --s: 1.3; --d: 0.15s"></i><i style="--x: 92%; --y: -5%; --s: 0.8; --d: 0.4s"></i><i style="--x: 97%; --y: 30%; --s: 1; --d: 0.2s"></i><i style="--x: 35%; --y: 38%; --s: 0.7; --d: 0.35s"></i><i style="--x: 62%; --y: 44%; --s: 0.9; --d: 0s"></i></div>
     <div class="intro-blooms"><i style="--x: 85%; --y: 58%; --s: 23vmax; --r: 50deg; --dx: 55vmax; --dy: 12vmax; --d: 0.06s"></i><i class="near" style="--x: 92%; --y: 83%; --s: 37vmax; --r: 2deg; --dx: 52vmax; --dy: 41vmax; --d: 0s"></i><i style="--x: 66%; --y: 82%; --s: 29vmax; --r: 7deg; --dx: 24vmax; --dy: 50vmax; --d: 0.06s"></i><i class="near" style="--x: 50%; --y: 102%; --s: 40vmax; --r: 35deg; --dx: 0vmax; --dy: 66vmax; --d: 0s"></i><i style="--x: 33%; --y: 84%; --s: 29vmax; --r: 33deg; --dx: -24vmax; --dy: 50vmax; --d: 0.06s"></i><i class="near" style="--x: 9%; --y: 82%; --s: 43vmax; --r: 33deg; --dx: -52vmax; --dy: 41vmax; --d: 0s"></i><i style="--x: 13%; --y: 58%; --s: 24vmax; --r: 39deg; --dx: -55vmax; --dy: 12vmax; --d: 0.06s"></i><i class="near" style="--x: -1%; --y: 38%; --s: 43vmax; --r: 47deg; --dx: -64vmax; --dy: -15vmax; --d: 0s"></i><i style="--x: 23%; --y: 29%; --s: 27vmax; --r: 49deg; --dx: -44vmax; --dy: -35vmax; --d: 0.06s"></i><i class="near" style="--x: 27%; --y: 2%; --s: 37vmax; --r: 60deg; --dx: -29vmax; --dy: -59vmax; --d: 0s"></i><i style="--x: 50%; --y: 15%; --s: 30vmax; --r: 70deg; --dx: -0vmax; --dy: -56vmax; --d: 0.06s"></i><i class="near" style="--x: 74%; --y: 1%; --s: 36vmax; --r: 37deg; --dx: 29vmax; --dy: -59vmax; --d: 0s"></i><i style="--x: 79%; --y: 27%; --s: 29vmax; --r: 65deg; --dx: 44vmax; --dy: -35vmax; --d: 0.06s"></i><i class="near" style="--x: 101%; --y: 39%; --s: 39vmax; --r: 36deg; --dx: 64vmax; --dy: -15vmax; --d: 0s"></i></div>
     <div class="intro-light"></div>
   </div>
@@ -523,15 +528,15 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=34"></script>
-  <script src="zones.js?v=34"></script>
-  <script src="app.js?v=34"></script>
-  <script src="pinball.js?v=34"></script>
-  <script src="records.js?v=34"></script>
-  <script src="github.js?v=34"></script>
-  <script src="rival.js?v=34"></script>
-  <script src="report.js?v=34"></script>
-  <script src="capture.js?v=34"></script>
-  <script src="intro.js?v=34"></script>
+  <script src="config.js?v=35"></script>
+  <script src="zones.js?v=35"></script>
+  <script src="app.js?v=35"></script>
+  <script src="pinball.js?v=35"></script>
+  <script src="records.js?v=35"></script>
+  <script src="github.js?v=35"></script>
+  <script src="rival.js?v=35"></script>
+  <script src="report.js?v=35"></script>
+  <script src="capture.js?v=35"></script>
+  <script src="intro.js?v=35"></script>
 </body>
 </html>
