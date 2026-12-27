@@ -132,7 +132,7 @@ function enterZone(zone, button) {
     createTab("occ", undefined, zone.group);
     isEnteringZone = false;
   };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return start();
+  if (!isMotionOn()) return start();
 
   const box = button.querySelector(".zone-medal").getBoundingClientRect();
   const wave = createElement("div", "zone-wave");
