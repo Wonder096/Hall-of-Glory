@@ -50,7 +50,6 @@ const GITHUB_BRANCH = "main";
 const THEME_KEY = "hog_theme_v1";
 const MOTION_KEY = "hog_motion_v1";
 const MUSIC_KEY = "hog_music_v1";
-const INTRO_KEY = "hog_intro_v1";
 const SEEN_VERSION_KEY = "hog_seen_version";
 const PHOTO_KEY = "talse_runner_settle_photo_v1";
 const TABS_KEY = "tr_tabs_v2";
