@@ -1,5 +1,6 @@
 const INTRO_TIME = 2100;
 const INTRO_WAIT_TIME = 1000;
+const READY_WAIT_TIME = 2500;
 const MUSIC_VOLUME = 0.05;
 const MUSIC_FADE_IN_TIME = 2000;
 const MUSIC_FADE_OUT_TIME = 500;
@@ -148,16 +149,35 @@ async function startIntro(e) {
   setTimeout(leaveIntro, INTRO_TIME);
 }
 
+function loadFonts(text) {
+  return Promise.all([
+    document.fonts.load('20px "Jua"', text),
+    document.fonts.load('16px "Pretendard Variable"', text),
+  ]).catch(() => {});
+}
+
+async function showWhenReady(pictures) {
+  const text = $("#landingView").textContent + $(".site-footer").textContent + $(".intro-start").textContent;
+  const timeout = new Promise((resolve) => setTimeout(resolve, READY_WAIT_TIME));
+  await Promise.race([Promise.all([loadFonts(text), pictures]), timeout]);
+  document.documentElement.dataset.ready = "on";
+  loadFonts(document.body.textContent);
+}
+
 function playIntro() {
-  if (document.documentElement.dataset.intro !== "wait") return;
+  const hasIntro = document.documentElement.dataset.intro === "wait";
   const style = getComputedStyle(document.documentElement);
-  const pictures = ["--bloom-picture", "--bloom-near-picture", "--field-picture", "--lala-picture", "--bg-picture"]
-    .map((name) => style.getPropertyValue(name).match(/url\(["']?(.+?)["']?\)/)[1]);
-  introPictures = Promise.all(pictures.map(loadPicture));
+  const load = (name) => loadPicture(style.getPropertyValue(name).match(/url\(["']?(.+?)["']?\)/)[1]);
+  const background = load("--bg-picture");
+  if (!hasIntro) return showWhenReady(background);
+
+  const firstPictures = Promise.all(["--bloom-picture", "--bloom-near-picture", "--field-picture"].map(load));
+  introPictures = Promise.all([firstPictures, load("--lala-picture"), background]);
+  showWhenReady(firstPictures);
   document.addEventListener("click", startIntro);
   document.addEventListener("keydown", startIntro);
 }
 
 window.addEventListener("load", () => {
-  setTimeout(() => ["night-bg.webp", "my-bg-wide.jpg?v=2"].forEach(loadPicture), 4000);
+  setTimeout(() => ["night-bg.webp", "day-bg.webp"].forEach(loadPicture), 4000);
 });
