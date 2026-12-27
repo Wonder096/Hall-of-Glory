@@ -9,11 +9,11 @@ const UPDATES = [
       "지혜의 존에서 망토 도전을 켜면 판마다 지난 1~5등과 점수 차이를 볼 수 있어요.",
       "망토 도전을 켜고 정산하면 점수 차이 그래프와 맵 분석이 나와요.",
       "지혜의 존 주간 기록실에서 매주 1~5등 점수와 5등 컷을 볼 수 있어요.",
-      "사이트에 들어오면 항상 첫 화면부터 나와요.",
       "1완주, 1완, 1리타, 1초사처럼 적어도 점수가 들어가요.",
       "사용방법이 더 자세해지고, 링크 공유 버튼이 생겼어요.",
       "정산에 팀 총점과 날짜가 크게 나와요.",
       "점수가 올라가는 애니메이션이 생겼고, 사이트 오른쪽 아래에서 애니메이션을 켜고 끌 수 있어요.",
+      "사이트에 처음 들어오면 라라가 맞아주는 시작 화면과 음악이 나와요. 음악도 오른쪽 아래에서 끌 수 있어요.",
       "같은 점수판을 창 여러 개로 열어도 점수가 서로 맞춰져요.",
     ],
   },
@@ -49,6 +49,8 @@ const GITHUB_BRANCH = "main";
 
 const THEME_KEY = "hog_theme_v1";
 const MOTION_KEY = "hog_motion_v1";
+const MUSIC_KEY = "hog_music_v1";
+const INTRO_KEY = "hog_intro_v1";
 const SEEN_VERSION_KEY = "hog_seen_version";
 const PHOTO_KEY = "talse_runner_settle_photo_v1";
 const TABS_KEY = "tr_tabs_v2";
