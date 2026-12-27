@@ -20,9 +20,10 @@
   <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
+      document.documentElement.dataset.motion = localStorage.getItem("hog_motion_v1") === "off" ? "off" : "on";
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=24" />
+  <link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body>
   <div id="landingView" class="landing-wrap">
@@ -166,11 +167,20 @@
 
   <footer class="site-footer">
     <div class="footer-notice">입력된 점수와 정보는 이용자 본인의 기기에만 안전하게 저장되며, 외부로 무단 수집되지 않습니다.</div>
-    <div class="footer-links">
-      <span>제작 : 찬뽀</span>
-      <span>업데이트 버전 : <span id="appVersion">v0.6</span></span>
-      <a href="#" id="openTermsBtn" class="link-btn">이용약관</a>
-      <a href="#" id="btnLandingSettings" class="link-btn home-only">사이트 설정</a>
+    <div class="footer-side">
+      <button id="motionToggle" class="rival-toggle motion-toggle" role="switch" aria-checked="true">
+        애니메이션
+        <span class="switch" aria-hidden="true">
+          <span class="switch-state">ON</span>
+          <span class="switch-knob"></span>
+        </span>
+      </button>
+      <div class="footer-links">
+        <span>제작 : 찬뽀</span>
+        <span>업데이트 버전 : <span id="appVersion">v0.6</span></span>
+        <a href="#" id="openTermsBtn" class="link-btn">이용약관</a>
+        <a href="#" id="btnLandingSettings" class="link-btn home-only">사이트 설정</a>
+      </div>
     </div>
   </footer>
 
@@ -487,14 +497,14 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=24"></script>
-  <script src="zones.js?v=24"></script>
-  <script src="app.js?v=24"></script>
-  <script src="pinball.js?v=24"></script>
-  <script src="records.js?v=24"></script>
-  <script src="github.js?v=24"></script>
-  <script src="rival.js?v=24"></script>
-  <script src="report.js?v=24"></script>
-  <script src="capture.js?v=24"></script>
+  <script src="config.js?v=25"></script>
+  <script src="zones.js?v=25"></script>
+  <script src="app.js?v=25"></script>
+  <script src="pinball.js?v=25"></script>
+  <script src="records.js?v=25"></script>
+  <script src="github.js?v=25"></script>
+  <script src="rival.js?v=25"></script>
+  <script src="report.js?v=25"></script>
+  <script src="capture.js?v=25"></script>
 </body>
 </html>
