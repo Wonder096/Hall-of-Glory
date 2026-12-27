@@ -1,8 +1,9 @@
 const INTRO_TIME = 1150;
 const INTRO_LEAVE_TIME = 850;
 const INTRO_WAIT_TIME = 1000;
-const MUSIC_VOLUME = 0.45;
-const MUSIC_FADE_TIME = 2000;
+const MUSIC_VOLUME = 0.135;
+const MUSIC_FADE_IN_TIME = 2000;
+const MUSIC_FADE_OUT_TIME = 500;
 
 const music = new Audio();
 music.loop = true;
@@ -17,34 +18,79 @@ function renderMusicToggle() {
   $("#musicToggle .switch-state").textContent = isMusicOn() ? "ON" : "OFF";
 }
 
-function fadeInMusic() {
+const isAtHome = () => !document.body.classList.contains("in-app") && !document.body.classList.contains("in-zone");
+const canPlayMusic = () => isMusicOn() && isAtHome() && !document.hidden;
+
+let musicGain = null;
+let musicFade = 0;
+
+function setMusicVolume(volume) {
+  if (musicGain) musicGain.gain.value = volume;
+  else music.volume = volume;
+}
+
+function getMusicVolume() {
+  return musicGain ? musicGain.gain.value : music.volume;
+}
+
+function connectMusicGain() {
+  if (musicGain) return musicGain.context.resume();
+  music.volume = 0.5;
+  if (music.volume === 0.5) return;
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  const context = new Context();
+  musicGain = context.createGain();
+  musicGain.gain.value = 0;
+  context.createMediaElementSource(music).connect(musicGain).connect(context.destination);
+  return context.resume();
+}
+
+function fadeMusic(target, time, onEnd) {
+  const fade = ++musicFade;
+  const from = getMusicVolume();
   const startedAt = performance.now();
   const step = (now) => {
-    const progress = Math.min(1, Math.max(0, now - startedAt) / MUSIC_FADE_TIME);
-    music.volume = MUSIC_VOLUME * progress;
-    if (progress < 1 && !music.paused) requestAnimationFrame(step);
+    if (fade !== musicFade) return;
+    const progress = Math.min(1, Math.max(0, now - startedAt) / time);
+    setMusicVolume(from + (target - from) * progress);
+    if (progress < 1) requestAnimationFrame(step);
+    else onEnd?.();
   };
   requestAnimationFrame(step);
 }
 
+function pauseMusic() {
+  musicFade++;
+  music.pause();
+}
+
 async function playMusic() {
-  if (!isMusicOn() || document.hidden || !music.paused) return;
-  music.volume = 0;
-  try {
-    await music.play();
-  } catch {
-    return;
+  if (!canPlayMusic()) return;
+  if (music.paused) {
+    connectMusicGain();
+    setMusicVolume(0);
+    try {
+      await music.play();
+    } catch {
+      return;
+    }
+    if (!canPlayMusic()) return pauseMusic();
+    musicChannel?.postMessage("playing");
   }
-  if (!isMusicOn() || document.hidden) return music.pause();
-  musicChannel?.postMessage("playing");
-  fadeInMusic();
+  fadeMusic(MUSIC_VOLUME, MUSIC_FADE_IN_TIME);
+}
+
+function onPlaceChanged() {
+  if (isAtHome()) playMusic();
+  else if (!music.paused) fadeMusic(0, MUSIC_FADE_OUT_TIME, pauseMusic);
 }
 
 function toggleMusic() {
   localStorage.setItem(MUSIC_KEY, isMusicOn() ? "off" : "on");
   renderMusicToggle();
   if (isMusicOn()) playMusic();
-  else music.pause();
+  else pauseMusic();
 }
 
 function startMusicOnTouch(e) {
@@ -57,10 +103,16 @@ function bindMusic() {
   document.addEventListener("click", startMusicOnTouch, true);
   document.addEventListener("keydown", startMusicOnTouch, true);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) music.pause();
+    if (document.hidden) pauseMusic();
     else playMusic();
   });
-  if (musicChannel) musicChannel.onmessage = () => music.pause();
+  if (musicChannel) musicChannel.onmessage = pauseMusic;
+  let wasAtHome = isAtHome();
+  new MutationObserver(() => {
+    if (wasAtHome === isAtHome()) return;
+    wasAtHome = isAtHome();
+    onPlaceChanged();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   music.onplaying = () => {
     document.removeEventListener("click", startMusicOnTouch, true);
     document.removeEventListener("keydown", startMusicOnTouch, true);
