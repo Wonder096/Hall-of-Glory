@@ -1588,6 +1588,8 @@ document.addEventListener("DOMContentLoaded", () => {
   bindRival();
   renderThemeToggle();
   renderMotionToggle();
+  playIntro();
+  bindMusic();
   renderUpdateBadge();
   $("#appVersion").textContent = APP_VERSION;
   $("#btnCivilMode").classList.toggle("hidden", !CIVIL_ENABLED);
