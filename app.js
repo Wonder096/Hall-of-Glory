@@ -87,6 +87,55 @@ function toggleTheme() {
   renderThemeToggle();
 }
 
+const isMotionOn = () => document.documentElement.dataset.motion !== "off";
+
+function renderMotionToggle() {
+  $("#motionToggle").setAttribute("aria-checked", isMotionOn());
+  $("#motionToggle .switch-state").textContent = isMotionOn() ? "ON" : "OFF";
+}
+
+function toggleMotion() {
+  const motion = isMotionOn() ? "off" : "on";
+  document.documentElement.dataset.motion = motion;
+  localStorage.setItem(MOTION_KEY, motion);
+  if (!isMotionOn()) finishCounting();
+  renderMotionToggle();
+}
+
+const COUNT_TIME = 700;
+const counting = new Map();
+let lastTotal = { tabId: null, total: 0 };
+
+function finishCounting() {
+  counting.forEach((finalText, el) => { el.textContent = finalText; });
+  counting.clear();
+}
+
+function countUp(el, from, to, format) {
+  if (!isMotionOn() || from === to) return;
+  counting.set(el, format(to));
+  el.textContent = format(from);
+  const startedAt = performance.now();
+  const step = (now) => {
+    if (!counting.has(el)) return;
+    const progress = Math.min(1, Math.max(0, now - startedAt) / COUNT_TIME);
+    el.textContent = format(Math.round(from + (to - from) * (1 - (1 - progress) ** 3)));
+    if (progress < 1) requestAnimationFrame(step);
+    else counting.delete(el);
+  };
+  requestAnimationFrame(step);
+}
+
+function animateTotal() {
+  const total = sumScores(state.players, state.totals);
+  const { tabId, total: before } = lastTotal;
+  lastTotal = { tabId: activeTabId, total };
+  if (tabId !== activeTabId || before === total || getMode().isTeam) return;
+  const el = $("#board .kpi .v-main");
+  el.classList.add("pop");
+  countUp(el, before, total, (value) => `${value}점`);
+}
+
 async function copyText(text, successMessage) {
   try {
     await navigator.clipboard.writeText(text);
@@ -910,7 +959,9 @@ function render() {
   if (!registered) return;
 
   syncTotals();
+  finishCounting();
   $("#board").innerHTML = buildKpiHTML() + buildRankingHTML();
+  animateTotal();
   $("#gameLog").innerHTML = buildLogHTML();
   renderRival();
   renderMapPicker();
@@ -1192,6 +1243,8 @@ function settle() {
   $("#receiptArea").innerHTML = buildReceiptHTML();
   show("#resultModal");
   renderReport();
+  const total = $("#receiptArea .r-total");
+  if (total) countUp(total, 0, sumScores(state.players, state.totals), formatTotal);
   $(".result-scroll").scrollTop = 0;
 }
 
@@ -1243,7 +1296,8 @@ function getPlayedDate() {
   return `${year}년 ${month}월 ${day}일 (${weekday})`;
 }
 
-const getTotalText = () => `${sumScores(state.players, state.totals).toLocaleString("ko-KR")}점`;
+const formatTotal = (total) => `${total.toLocaleString("ko-KR")}점`;
+const getTotalText = () => formatTotal(sumScores(state.players, state.totals));
 
 function buildReceiptTotal() {
   return `
@@ -1292,6 +1346,8 @@ function copyReceiptText() {
 }
 
 async function exportReceiptImage() {
+  finishCounting();
+  $("#receiptArea .receipt-total")?.classList.add("still");
   $(".result-scroll").scrollTop = 0;
   const canvas = await html2canvas($("#receiptArea"), { backgroundColor: isDarkTheme() ? "#212e59" : "#ffffff", scale: 2 });
   downloadFile(canvas.toDataURL("image/png"), `HallOfGlory_Result_${Date.now()}.png`);
@@ -1428,6 +1484,7 @@ function bindEvents() {
     "#btnZoneBack": showLanding,
     "#btnCivilMode": () => createTab("civil"),
     "#themeToggle": toggleTheme,
+    "#motionToggle": toggleMotion,
     "#landingPrev": () => goToLandingPage(landingPage - 1),
     "#landingNext": () => goToLandingPage(landingPage + 1),
     "#btnLandingSettings": (e) => { e.preventDefault(); if (checkAdminAuth()) openSettingsModal(); },
@@ -1512,6 +1569,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindRecords();
   bindRival();
   renderThemeToggle();
+  renderMotionToggle();
   renderUpdateBadge();
   $("#appVersion").textContent = APP_VERSION;
   $("#btnCivilMode").classList.toggle("hidden", !CIVIL_ENABLED);
