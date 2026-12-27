@@ -114,6 +114,26 @@ function downloadFile(href, filename) {
 
 const INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 
+async function shareSite() {
+  const url = location.origin + location.pathname;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      return await navigator.share({ title: document.title, url });
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  }
+  copyText(url, "사이트 주소가 복사되었습니다!\n디스코드나 카카오톡에 붙여넣기 하세요.");
+}
+
+function openGuide() {
+  const { goalPoints, retaPoints, xPoints } = state?.settings ?? SETTINGS;
+  $("#guidePoints").innerHTML = Object.keys(goalPoints).map((rank) => `
+    <tr><td>${rank}등</td><td>${goalPoints[rank]}점</td><td>${retaPoints[rank]}점</td><td>${xPoints}점</td></tr>`).join("");
+  show("#guideModal");
+  $("#guideModal .modal-body").scrollTop = 0;
+}
+
 function getConsonants(text) {
   return [...text].map((char) => {
     if (char === "f") return "ㄹ";
@@ -141,11 +161,11 @@ function parseToken(token) {
   if (!text) throw new Error("입력이 비어 있어요");
 
   const numbers = text.match(/\d+/g);
-  if (!numbers) throw new Error("등수 숫자가 필요해요");
-  if (numbers.length > 1) throw new Error("숫자는 하나만 적어주세요");
+  if (!numbers) throw new Error("등수도 적어주세요. 예: 1완주, 1리타");
+  if (new Set(numbers).size > 1) throw new Error("숫자는 하나만 적어주세요");
 
   const number = Number(numbers[0]);
-  const letters = text.replace(/\d+/, "").replace("등", "");
+  const letters = text.replace(/\d+|등/g, "");
   if (number > 8 && !letters) {
     const found = findByPoints(number);
     if (found) return found;
@@ -155,8 +175,9 @@ function parseToken(token) {
   const consonants = getConsonants(letters);
   const re = consonants.includes("ㄹ");
   const x = consonants.includes("ㅊ");
-  if (re && x) throw new Error("리타인지 초사인지 알 수 없어요");
-  if (letters && !re && !x) throw new Error("리타는 1리, 초사는 1초로 적어주세요");
+  const isFinish = /^(완|ㅇㅈ)/.test(letters);
+  if (re + x + isFinish > 1) throw new Error("완주, 리타, 초사 중 하나만 적어주세요");
+  if (letters && !re && !x && !isFinish) throw new Error("완주는 1, 리타는 1리, 초사는 1초로 적어주세요");
   return { rank: number, re, x };
 }
 
@@ -437,7 +458,7 @@ function registerPlayers() {
 function editPlayers() {
   show("#registerCard");
   hide("#mainBoard");
-  hide("#editPlayers");
+  renderActionBar(false);
   $("#playerInputs input").focus();
 }
 
@@ -817,6 +838,15 @@ function resetAll() {
   render();
 }
 
+function renderActionBar(isPlaying) {
+  $$(".action-bar button").forEach((button) => {
+    button.classList.toggle("hidden", !isPlaying && button.id !== "importData");
+  });
+  $("#saveNote").textContent = isPlaying
+    ? "점수는 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때만 파일로 저장해 주세요."
+    : "전에 파일로 저장한 점수판이 있으면 불러올 수 있어요.";
+}
+
 function render() {
   if (!activeTabId) return;
   const registered = isRegistered();
@@ -825,7 +855,7 @@ function render() {
   renderZoneBadge();
   $("#registerCard").classList.toggle("hidden", registered);
   $("#mainBoard").classList.toggle("hidden", !registered);
-  $("#editPlayers").classList.toggle("hidden", !registered);
+  renderActionBar(registered);
 
   renderInputs($("#playerInputs"), createPlayerInput);
   renderInputs($("#scoreInputs"), createScoreInput);
@@ -880,6 +910,7 @@ function createScoreInput(index) {
   const label = createElement("div", "label big-label", state.players[index] || getMode().slots[index]);
   const input = document.createElement("input");
   input.setAttribute("aria-label", `${label.textContent} 순위`);
+  input.placeholder = "예: 1, 1리, 1초";
   input.oninput = updateAddButton;
   input.onkeydown = (e) => onScoreKeydown(e, index);
   const check = createElement("div", "score-check");
@@ -1317,7 +1348,7 @@ function bindEvents() {
     "#themeToggle": toggleTheme,
     "#landingPrev": () => goToLandingPage(landingPage - 1),
     "#landingNext": () => goToLandingPage(landingPage + 1),
-    "#btnLandingSettings": () => { if (checkAdminAuth()) openSettingsModal(); },
+    "#btnLandingSettings": (e) => { e.preventDefault(); if (checkAdminAuth()) openSettingsModal(); },
     "#btnLandingPinball": () => { if (checkAdminAuth()) openPinballModal(); },
 
     "#savePlayers": registerPlayers,
@@ -1332,8 +1363,9 @@ function bindEvents() {
     "#importData": () => $("#importFile").click(),
 
     "#openTermsBtn": (e) => { e.preventDefault(); show("#termsModal"); },
-    "#btnLandingGuide": () => show("#guideModal"),
-    "#btnScoreGuide": () => show("#guideModal"),
+    "#btnShare": shareSite,
+    "#btnLandingGuide": openGuide,
+    "#btnScoreGuide": openGuide,
     "#btnUpdates": openUpdates,
     "#btnCheckUpdate": checkUpdate,
     "#btnReloadLatest": reloadLatest,
