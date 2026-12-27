@@ -1106,6 +1106,18 @@ button.btn-main:disabled {
   opacity: 1;
 }
 
+.save-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: keep-all;
+}
+
+.in-app .home-only,
+.in-zone .home-only {
+  display: none;
+}
+
 .action-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2341,6 +2353,36 @@ input[type="file"].fileHidden {
   margin-top: 0;
 }
 
+.guide-intro {
+  font-size: 13px;
+}
+
+#guideModal details {
+  margin-bottom: 8px;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+}
+
+#guideModal summary {
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#guideModal details[open] summary {
+  border-bottom: 1px solid var(--border2);
+}
+
+#guideModal details > :not(summary) {
+  margin: 12px 16px;
+}
+
+#guideModal details > .guide-table {
+  width: calc(100% - 32px);
+}
+
 .guide-box ol,
 .guide-box ul {
   margin: 0;
@@ -2960,6 +3002,10 @@ input[type="file"].fileHidden {
   .site-footer { grid-template-columns: 1fr; }
   .footer-notice,
   .footer-links { grid-column: 1; }
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
 }
 
 @media (max-width: 860px) {
