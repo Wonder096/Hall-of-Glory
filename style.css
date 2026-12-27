@@ -1147,6 +1147,13 @@ button.btn-main:disabled {
   flex: 1;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 button {
   border: none;
   border-radius: var(--radius2);
@@ -1591,6 +1598,7 @@ input[type="file"].fileHidden {
 
 html {
   --intro-zoom: 1.24;
+  --intro-height: 100vh;
 }
 
 .intro {
@@ -1654,7 +1662,7 @@ html[data-intro="wait"] body::before {
 
 .intro-lala {
   background-image: var(--lala-picture);
-  transform: translateX(-60%) rotate(-9deg);
+  transform: translateX(calc(var(--intro-height) * -1.05)) rotate(-9deg);
   transform-origin: 18% 100%;
   will-change: transform;
 }
@@ -3306,6 +3314,7 @@ html[data-motion="off"] *::after {
 @media (max-width: 860px) {
   html {
     --intro-zoom: 2.6;
+    --intro-height: min(90vw, 52vh);
   }
 
   .intro-scene {
