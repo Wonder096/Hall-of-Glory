@@ -1714,10 +1714,78 @@ html[data-intro="on"] .intro-light {
   animation: introFade 0.75s ease-out both;
 }
 
+html[data-intro="wait"],
+html[data-intro="on"] {
+  overflow: hidden;
+}
+
+html[data-intro="wait"] body,
+html[data-intro="on"] body {
+  cursor: pointer;
+}
+
 html[data-intro="wait"] :is(.landing-content, .site-footer, .petals),
 html[data-intro="on"] :is(.landing-content, .site-footer, .petals) {
-  opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
+}
+
+html[data-intro="wait"] .intro-scene {
+  transform: scale(calc(var(--intro-zoom) * 1.1));
+}
+
+html[data-intro="wait"] .intro-blooms,
+html[data-intro="on"] .intro-blooms {
+  position: absolute;
+  inset: 0;
+  animation: introBreathe 2.6s ease-in-out infinite alternate;
+}
+
+.intro-start {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 16px 30px;
+  background: #fff;
+  border: 2px solid #4b2e2b;
+  border-radius: 99px;
+  color: #4b2e2b;
+  font-family: var(--display);
+  font-size: clamp(20px, 3.4vmin, 28px);
+  white-space: nowrap;
+  translate: -50% -50%;
+  animation: introPulse 1.1s ease-in-out infinite alternate;
+}
+
+html[data-intro="wait"] .intro-start,
+html[data-intro="on"] .intro-start {
+  display: block;
+}
+
+html[data-theme="dark"] .intro-start {
+  background: #ffd321;
+}
+
+html[data-theme="dark"] .intro-light {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 253, 240, 0.55), rgba(255, 249, 214, 0.2) 45%, transparent 80%);
+}
+
+html[data-intro="on"] .intro-start {
+  animation: introStartOut 0.25s ease both;
+}
+
+@keyframes introBreathe {
+  to { transform: scale(1.05); }
+}
+
+@keyframes introPulse {
+  to { transform: scale(1.06); }
+}
+
+@keyframes introStartOut {
+  to { transform: scale(1.3); opacity: 0; }
 }
 
 html[data-intro="leaving"] .landing-content {
