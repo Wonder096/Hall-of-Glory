@@ -21,11 +21,23 @@
     try {
       document.documentElement.dataset.theme = localStorage.getItem("hog_theme_v1") === "dark" ? "dark" : "light";
       document.documentElement.dataset.motion = localStorage.getItem("hog_motion_v1") === "off" ? "off" : "on";
+      if (document.documentElement.dataset.motion === "on" && !sessionStorage.getItem("hog_intro_v1")) document.documentElement.dataset.intro = "wait";
+      setTimeout(() => { delete document.documentElement.dataset.intro; }, 5000);
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="style.css?v=31" />
 </head>
 <body>
+  <div id="intro" class="intro" aria-hidden="true">
+    <div class="intro-scene">
+      <div class="intro-field"></div>
+      <div class="intro-lala"></div>
+    </div>
+    <div class="intro-leaves"><i style="--x: 12%; --y: -6%; --s: 1; --d: 0s"></i><i style="--x: 26%; --y: 14%; --s: 0.7; --d: 0.1s"></i><i style="--x: 41%; --y: -4%; --s: 1.2; --d: 0.25s"></i><i style="--x: 55%; --y: 18%; --s: 0.8; --d: 0.05s"></i><i style="--x: 68%; --y: -8%; --s: 1; --d: 0.3s"></i><i style="--x: 79%; --y: 10%; --s: 1.3; --d: 0.15s"></i><i style="--x: 92%; --y: -5%; --s: 0.8; --d: 0.4s"></i><i style="--x: 97%; --y: 30%; --s: 1; --d: 0.2s"></i><i style="--x: 35%; --y: 38%; --s: 0.7; --d: 0.35s"></i><i style="--x: 62%; --y: 44%; --s: 0.9; --d: 0s"></i></div>
+    <div class="intro-blooms"><i style="--x: 87%; --y: 56%; --s: 29vmax; --r: 59deg; --dx: 47vmax; --dy: 8vmax; --d: 0.13s"></i><i class="near" style="--x: 91%; --y: 77%; --s: 44vmax; --r: 60deg; --dx: 51vmax; --dy: 35vmax; --d: 0.00s"></i><i style="--x: 74%; --y: 80%; --s: 21vmax; --r: 38deg; --dx: 30vmax; --dy: 38vmax; --d: 0.09s"></i><i class="near" style="--x: 68%; --y: 100%; --s: 42vmax; --r: 50deg; --dx: 21vmax; --dy: 58vmax; --d: 0.00s"></i><i style="--x: 46%; --y: 87%; --s: 26vmax; --r: 20deg; --dx: -4vmax; --dy: 48vmax; --d: 0.14s"></i><i class="near" style="--x: 30%; --y: 94%; --s: 34vmax; --r: 30deg; --dx: -25vmax; --dy: 57vmax; --d: 0.00s"></i><i style="--x: 24%; --y: 79%; --s: 23vmax; --r: 25deg; --dx: -32vmax; --dy: 36vmax; --d: 0.13s"></i><i class="near" style="--x: 5%; --y: 74%; --s: 42vmax; --r: 58deg; --dx: -55vmax; --dy: 29vmax; --d: 0.00s"></i><i style="--x: 14%; --y: 55%; --s: 26vmax; --r: 10deg; --dx: -48vmax; --dy: 7vmax; --d: 0.15s"></i><i class="near" style="--x: 1%; --y: 43%; --s: 37vmax; --r: 8deg; --dx: -61vmax; --dy: -9vmax; --d: 0.00s"></i><i style="--x: 20%; --y: 33%; --s: 21vmax; --r: 37deg; --dx: -41vmax; --dy: -25vmax; --d: 0.12s"></i><i class="near" style="--x: 19%; --y: 7%; --s: 34vmax; --r: 26deg; --dx: -35vmax; --dy: -51vmax; --d: 0.00s"></i><i style="--x: 41%; --y: 18%; --s: 24vmax; --r: 50deg; --dx: -13vmax; --dy: -46vmax; --d: 0.12s"></i><i class="near" style="--x: 51%; --y: 1%; --s: 42vmax; --r: 43deg; --dx: 1vmax; --dy: -62vmax; --d: 0.00s"></i><i style="--x: 59%; --y: 16%; --s: 30vmax; --r: 15deg; --dx: 13vmax; --dy: -46vmax; --d: 0.09s"></i><i class="near" style="--x: 83%; --y: 15%; --s: 40vmax; --r: 62deg; --dx: 42vmax; --dy: -46vmax; --d: 0.00s"></i><i style="--x: 81%; --y: 30%; --s: 24vmax; --r: 24deg; --dx: 40vmax; --dy: -27vmax; --d: 0.18s"></i><i class="near" style="--x: 101%; --y: 44%; --s: 39vmax; --r: 50deg; --dx: 62vmax; --dy: -7vmax; --d: 0.00s"></i></div>
+    <div class="intro-light"></div>
+  </div>
+
   <div id="landingView" class="landing-wrap">
     <div class="petals" aria-hidden="true">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -168,13 +180,22 @@
   <footer class="site-footer">
     <div class="footer-notice">입력된 점수와 정보는 이용자 본인의 기기에만 안전하게 저장되며, 외부로 무단 수집되지 않습니다.</div>
     <div class="footer-side">
-      <button id="motionToggle" class="rival-toggle motion-toggle" role="switch" aria-checked="true">
-        애니메이션
-        <span class="switch" aria-hidden="true">
-          <span class="switch-state">ON</span>
-          <span class="switch-knob"></span>
-        </span>
-      </button>
+      <div class="footer-toggles">
+        <button id="musicToggle" class="rival-toggle motion-toggle" role="switch" aria-checked="true">
+          음악
+          <span class="switch" aria-hidden="true">
+            <span class="switch-state">ON</span>
+            <span class="switch-knob"></span>
+          </span>
+        </button>
+        <button id="motionToggle" class="rival-toggle motion-toggle" role="switch" aria-checked="true">
+          애니메이션
+          <span class="switch" aria-hidden="true">
+            <span class="switch-state">ON</span>
+            <span class="switch-knob"></span>
+          </span>
+        </button>
+      </div>
       <div class="footer-links">
         <span>제작 : 찬뽀</span>
         <span>업데이트 버전 : <span id="appVersion">v0.6</span></span>
@@ -288,6 +309,7 @@
           <ul>
             <li>점수는 지금 쓰는 기기와 브라우저에 자동으로 저장돼요. 첫 화면의 <strong>기존 점수판 이어하기</strong>에서 이어서 하면 돼요.</li>
             <li>다른 기기로 옮기려면 <strong>파일로 저장</strong>한 뒤, 그 기기에서 <strong>파일 불러오기</strong>를 눌러요. 불러오면 열려 있는 점수판의 내용이 파일 내용으로 바뀌어요.</li>
+            <li>음악과 애니메이션은 화면 오른쪽 아래 버튼으로 켜고 꺼요. 다른 탭을 보고 있으면 음악은 잠깐 멈춰요.</li>
             <li>위쪽 <strong>추가</strong>를 누르면 점수판을 여러 개 만들 수 있어요.</li>
             <li>점수판 이름을 더블클릭하면 이름을 바꾸고, ×를 누르면 삭제해요.</li>
             <li>인터넷 사용 기록이나 사이트 데이터를 지우면 점수도 사라지니 중요한 점수판은 파일로 저장해 두세요.</li>
@@ -497,14 +519,15 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=26"></script>
-  <script src="zones.js?v=26"></script>
-  <script src="app.js?v=26"></script>
-  <script src="pinball.js?v=26"></script>
-  <script src="records.js?v=26"></script>
-  <script src="github.js?v=26"></script>
-  <script src="rival.js?v=26"></script>
-  <script src="report.js?v=26"></script>
-  <script src="capture.js?v=26"></script>
+  <script src="config.js?v=31"></script>
+  <script src="zones.js?v=31"></script>
+  <script src="app.js?v=31"></script>
+  <script src="pinball.js?v=31"></script>
+  <script src="records.js?v=31"></script>
+  <script src="github.js?v=31"></script>
+  <script src="rival.js?v=31"></script>
+  <script src="report.js?v=31"></script>
+  <script src="capture.js?v=31"></script>
+  <script src="intro.js?v=31"></script>
 </body>
 </html>
