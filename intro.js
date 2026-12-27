@@ -1,5 +1,4 @@
-const INTRO_TIME = 1150;
-const INTRO_LEAVE_TIME = 850;
+const INTRO_TIME = 2100;
 const INTRO_WAIT_TIME = 1000;
 const MUSIC_VOLUME = 0.05;
 const MUSIC_FADE_IN_TIME = 2000;
@@ -129,12 +128,9 @@ function loadPicture(src) {
 }
 
 function leaveIntro() {
-  const root = document.documentElement;
-  if (root.dataset.intro !== "on") return;
-  root.dataset.intro = "leaving";
+  delete document.documentElement.dataset.intro;
   document.removeEventListener("click", leaveIntro);
   document.removeEventListener("keydown", leaveIntro);
-  setTimeout(() => { root.dataset.intro = "off"; }, INTRO_LEAVE_TIME);
 }
 
 async function startIntro(e) {
@@ -154,7 +150,14 @@ async function startIntro(e) {
 
 function playIntro() {
   if (document.documentElement.dataset.intro !== "wait") return;
-  introPictures = Promise.all(["bloom.webp", "field.webp", "lala.webp", "my-bg-wide.jpg?v=2"].map(loadPicture));
+  const style = getComputedStyle(document.documentElement);
+  const pictures = ["--bloom-picture", "--bloom-near-picture", "--field-picture", "--lala-picture", "--bg-picture"]
+    .map((name) => style.getPropertyValue(name).match(/url\(["']?(.+?)["']?\)/)[1]);
+  introPictures = Promise.all(pictures.map(loadPicture));
   document.addEventListener("click", startIntro);
   document.addEventListener("keydown", startIntro);
 }
+
+window.addEventListener("load", () => {
+  setTimeout(() => ["night-bg.webp", "my-bg-wide.jpg?v=2"].forEach(loadPicture), 4000);
+});
