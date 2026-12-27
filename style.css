@@ -1595,6 +1595,168 @@ input[type="file"].fileHidden {
   gap: 8px;
 }
 
+.footer-toggles {
+  display: flex;
+  gap: 16px;
+}
+
+html {
+  --intro-zoom: 1.2;
+}
+
+.intro {
+  display: none;
+}
+
+
+html[data-intro="wait"] .intro,
+html[data-intro="on"] .intro,
+html[data-intro="leaving"] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  overflow: hidden;
+  filter: var(--photo);
+}
+
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  transform-origin: 32% 46%;
+}
+
+html[data-intro="on"] .intro-scene {
+  animation: introDrift 1.15s ease-out both;
+}
+
+html[data-intro="leaving"] .intro-scene {
+  animation: introSettle 0.8s cubic-bezier(0.4, 0, 0.15, 1) both;
+}
+
+.intro-field,
+.intro-lala {
+  position: absolute;
+  inset: 0;
+  background: url("field.webp") left center / cover;
+}
+
+.intro-lala {
+  background-image: url("lala.webp");
+  transform-origin: 18% 100%;
+}
+
+html[data-intro="wait"] .intro-lala {
+  visibility: hidden;
+}
+
+html[data-intro="on"] .intro-lala {
+  animation: introLala 0.7s 0.42s both;
+}
+
+html[data-intro="leaving"] .intro-field {
+  animation: introFade 0.45s ease 0.3s both;
+}
+
+.intro-blooms i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  background: url("bloom.webp") center / contain no-repeat;
+  filter: saturate(1.35);
+  transform: rotate(var(--r));
+}
+
+.intro-blooms .near {
+  filter: saturate(1.4) blur(7px);
+}
+
+html[data-intro="on"] .intro-blooms i {
+  animation: introPart 0.95s cubic-bezier(0.5, 0, 0.3, 1) var(--d) both;
+}
+
+html[data-intro="leaving"] .intro-blooms,
+html[data-intro="leaving"] .intro-light {
+  display: none;
+}
+
+.intro-leaves i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 34px;
+  height: 16px;
+  background: linear-gradient(100deg, #ffd766, #f3a92c);
+  border-radius: 100% 8% 100% 8%;
+  opacity: 0.85;
+  scale: var(--s);
+}
+
+html[data-intro="on"] .intro-leaves i,
+html[data-intro="leaving"] .intro-leaves i {
+  animation: introLeaf 2.4s linear var(--d) both;
+}
+
+html[data-intro="leaving"] .intro-leaves {
+  animation: introFade 0.6s ease both;
+}
+
+.intro-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #fffdf0, rgba(255, 249, 214, 0.75) 45%, rgba(255, 236, 150, 0.35));
+}
+
+html[data-intro="on"] .intro-light {
+  animation: introFade 0.75s ease-out both;
+}
+
+html[data-intro="wait"] :is(.landing-content, .site-footer, .petals),
+html[data-intro="on"] :is(.landing-content, .site-footer, .petals) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-intro="leaving"] .landing-content {
+  animation: cardArrive 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.4s backwards;
+}
+
+@keyframes introCardRise {
+  from { transform: translateY(65vh); }
+}
+
+@keyframes introFade {
+  to { opacity: 0; }
+}
+
+@keyframes introDrift {
+  from { transform: scale(calc(var(--intro-zoom) * 1.1)); }
+  to { transform: scale(var(--intro-zoom)); }
+}
+
+@keyframes introSettle {
+  from { transform: scale(var(--intro-zoom)); }
+  to { transform: none; }
+}
+
+@keyframes introPart {
+  to { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 50deg)) scale(1.5); }
+}
+
+@keyframes introLeaf {
+  from { transform: translate(0, 0) rotate(0); }
+  to { transform: translate(-16vw, 62vh) rotate(300deg); }
+}
+
+@keyframes introLala {
+  0% { transform: translateX(-58%) rotate(-12deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  62% { transform: translateX(1%) rotate(2.4deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+
 .footer-links {
   display: flex;
   justify-content: flex-end;
@@ -3100,6 +3262,20 @@ html[data-motion="off"] *::after {
 }
 
 @media (max-width: 860px) {
+  html {
+    --intro-zoom: 2.6;
+  }
+
+  .intro-scene {
+    inset: 0 0 auto;
+    height: min(90vw, 52vh);
+    transform-origin: 50% 0;
+  }
+
+  html[data-intro="leaving"] .landing-content {
+    animation: introCardRise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
   .site-footer { background: var(--bg-card); }
   body:not(.in-app, .in-zone)::before {
     inset: 0 0 auto;
