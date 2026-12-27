@@ -13,6 +13,7 @@ const UPDATES = [
       "1완주, 1완, 1리타, 1초사처럼 적어도 점수가 들어가요.",
       "사용방법이 더 자세해지고, 링크 공유 버튼이 생겼어요.",
       "정산에 팀 총점과 날짜가 크게 나와요.",
+      "점수가 올라가는 애니메이션이 생겼고, 사이트 오른쪽 아래에서 애니메이션을 켜고 끌 수 있어요.",
       "같은 점수판을 창 여러 개로 열어도 점수가 서로 맞춰져요.",
     ],
   },
@@ -47,6 +48,7 @@ const GITHUB_REPO = `${GITHUB_OWNER}/${CURRENT_REPO}`;
 const GITHUB_BRANCH = "main";
 
 const THEME_KEY = "hog_theme_v1";
+const MOTION_KEY = "hog_motion_v1";
 const SEEN_VERSION_KEY = "hog_seen_version";
 const PHOTO_KEY = "talse_runner_settle_photo_v1";
 const TABS_KEY = "tr_tabs_v2";
