@@ -1,7 +1,7 @@
 const INTRO_TIME = 1150;
 const INTRO_LEAVE_TIME = 850;
 const INTRO_WAIT_TIME = 1000;
-const MUSIC_VOLUME = 0.135;
+const MUSIC_VOLUME = 0.05;
 const MUSIC_FADE_IN_TIME = 2000;
 const MUSIC_FADE_OUT_TIME = 500;
 
@@ -120,6 +120,8 @@ function bindMusic() {
   playMusic();
 }
 
+let introPictures = null;
+
 function loadPicture(src) {
   const picture = new Image();
   picture.src = src;
@@ -128,25 +130,31 @@ function loadPicture(src) {
 
 function leaveIntro() {
   const root = document.documentElement;
-  if (!["wait", "on"].includes(root.dataset.intro)) return;
+  if (root.dataset.intro !== "on") return;
   root.dataset.intro = "leaving";
   document.removeEventListener("click", leaveIntro);
   document.removeEventListener("keydown", leaveIntro);
   setTimeout(() => { root.dataset.intro = "off"; }, INTRO_LEAVE_TIME);
 }
 
-async function playIntro() {
-  const root = document.documentElement;
-  if (root.dataset.intro !== "wait") return;
-  sessionStorage.setItem(INTRO_KEY, "seen");
-  document.addEventListener("click", leaveIntro);
-  document.addEventListener("keydown", leaveIntro);
+async function startIntro(e) {
+  if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
+  document.removeEventListener("click", startIntro);
+  document.removeEventListener("keydown", startIntro);
+  e.preventDefault();
 
   const timeout = new Promise((resolve) => setTimeout(resolve, INTRO_WAIT_TIME));
-  const pictures = ["field.webp", "bloom.webp", "lala.webp", "my-bg-wide.jpg?v=2"].map(loadPicture);
-  await Promise.race([Promise.all(pictures), timeout]);
+  await Promise.race([introPictures, timeout]);
 
-  if (root.dataset.intro !== "wait") return;
-  root.dataset.intro = "on";
+  document.documentElement.dataset.intro = "on";
+  document.addEventListener("click", leaveIntro);
+  document.addEventListener("keydown", leaveIntro);
   setTimeout(leaveIntro, INTRO_TIME);
+}
+
+function playIntro() {
+  if (document.documentElement.dataset.intro !== "wait") return;
+  introPictures = Promise.all(["bloom.webp", "field.webp", "lala.webp", "my-bg-wide.jpg?v=2"].map(loadPicture));
+  document.addEventListener("click", startIntro);
+  document.addEventListener("keydown", startIntro);
 }
