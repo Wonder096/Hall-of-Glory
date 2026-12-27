@@ -530,6 +530,22 @@ function renderTabs() {
   $("#tabsContainer").replaceChildren(home, ...tabs.map(createTabElement), add);
 }
 
+function playRegisterEffect({ left, top, width, height }) {
+  if (!isMotionOn()) return;
+  const burst = createElement("div", "register-burst");
+  burst.style.left = `${left + width / 2}px`;
+  burst.style.top = `${top + height / 2}px`;
+  burst.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--angle: ${i * 22.5}deg"></i>`).join("");
+  document.body.append(burst);
+
+  const board = $("#mainBoard");
+  board.classList.add("arriving");
+  setTimeout(() => {
+    burst.remove();
+    board.classList.remove("arriving");
+  }, 1000);
+}
+
 function registerPlayers() {
   const names = $$("#playerInputs input").map((input) => input.value.trim());
 
@@ -546,8 +562,10 @@ function registerPlayers() {
   state.history = state.history.map((round) => ({ ...round, delta: renameKeys(round.delta) }));
   editing = null;
   state.players = names;
+  const buttonBox = $("#savePlayers").getBoundingClientRect();
   saveState();
   render();
+  playRegisterEffect(buttonBox);
 }
 
 function editPlayers() {
