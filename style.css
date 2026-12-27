@@ -1558,8 +1558,19 @@ input[type="file"].fileHidden {
   text-align: center;
 }
 
-.footer-links {
+.footer-side {
   grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.motion-toggle {
+  gap: 8px;
+}
+
+.footer-links {
   display: flex;
   justify-content: flex-end;
   gap: 16px;
@@ -2549,13 +2560,36 @@ input[type="file"].fileHidden {
   color: var(--text);
 }
 
+.pop {
+  display: inline-block;
+  transform-origin: left center;
+  animation: scorePop 0.7s cubic-bezier(0.4, 1.7, 0.5, 1);
+}
+
+@keyframes scorePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes totalPop {
+  0% { transform: scale(0.8); opacity: 0; }
+  60% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
 .receipt-total {
+  animation: totalPop 0.7s cubic-bezier(0.4, 1.5, 0.5, 1);
   margin-bottom: 20px;
   padding: 18px 12px;
   background: var(--sky);
   border-radius: 14px;
   text-align: center;
   color: var(--text);
+}
+
+.receipt-total.still {
+  animation: none;
 }
 
 .r-total-label {
@@ -2968,11 +3002,11 @@ input[type="file"].fileHidden {
   animation: fadeIn 0.3s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media (max-width: 920px) {
@@ -3033,7 +3067,7 @@ input[type="file"].fileHidden {
 @media (max-width: 1240px) {
   .site-footer { grid-template-columns: 1fr; }
   .footer-notice,
-  .footer-links { grid-column: 1; }
+  .footer-side { grid-column: 1; }
   .footer-links {
     flex-wrap: wrap;
     gap: 0 16px;
