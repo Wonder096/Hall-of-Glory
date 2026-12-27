@@ -48,7 +48,7 @@ function setRivals(weeks) {
 function getStatusAt(games, total) {
   const rivals = getRivals().map((rival) => {
     const pace = (rival.score * games) / SETTINGS.totalGames;
-    return { ...rival, pace, gap: Math.round(total - pace), isBeaten: games > 0 && total >= pace };
+    return { ...rival, pace, gap: total - Math.round(pace), isBeaten: games > 0 && total >= pace };
   });
   const rank = rivals.find((rival) => rival.isBeaten)?.rank ?? null;
   const target = rank === 1 ? null : rivals[(rank ?? rivals.length + 1) - 2];
@@ -211,7 +211,7 @@ function renderRival() {
   const card = $("#rivalCard");
   renderRivalSwitch();
   card.classList.toggle("hidden", !isRivalBoard());
-  card.innerHTML = isRivalBoard() ? `<div class="card-head"><h2>🔥 5등 컷 도전</h2></div>${buildRivalBody()}` : "";
+  card.innerHTML = isRivalBoard() ? `<div class="card-head"><h2>🔥 망토 도전</h2></div>${buildRivalBody()}` : "";
 
   requestAnimationFrame(() => {
     const rounds = card.querySelector(".rival-rounds");
