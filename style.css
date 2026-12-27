@@ -2542,8 +2542,38 @@ input[type="file"].fileHidden {
   font-synthesis: none;
 }
 
+.r-date {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.receipt-total {
+  margin-bottom: 20px;
+  padding: 18px 12px;
+  background: var(--sky);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--text);
+}
+
+.r-total-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.r-total {
+  margin-top: 4px;
+  font-family: var(--display);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-synthesis: none;
+}
+
 .r-subtitle {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 13px;
   color: var(--muted);
   font-weight: 500;
@@ -2954,6 +2984,8 @@ input[type="file"].fileHidden {
   .game-log-scroll { max-height: 500px; }
 }
 @media (max-width: 520px) {
+  .receipt-area { padding: 24px 16px; }
+  .r-date { font-size: 20px; }
   .round-table { font-size: 13px; }
   .rival-table.average td:nth-child(2) {
     font-size: 12px;
