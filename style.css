@@ -43,7 +43,11 @@
   --veil: rgba(255, 255, 255, 0.45);
   --overlay: rgba(75, 46, 43, 0.45);
   --chart: #3d6cc8;
-  --photo: saturate(1) brightness(1);
+  --bg-picture: url("my-bg-wide.jpg?v=2");
+  --field-picture: url("field.webp");
+  --lala-picture: url("lala.webp");
+  --bloom-picture: url("bloom.webp?v=2");
+  --bloom-near-picture: url("bloom-near.webp");
   color-scheme: light;
 }
 
@@ -80,7 +84,11 @@ html[data-theme="dark"] {
   --veil: rgba(255, 255, 255, 0);
   --overlay: rgba(8, 13, 36, 0.65);
   --chart: #5b86ea;
-  --photo: saturate(0.7) brightness(0.8);
+  --bg-picture: url("night-bg.webp");
+  --field-picture: url("night-field.webp");
+  --lala-picture: url("night-lala.webp");
+  --bloom-picture: url("night-bloom.webp");
+  --bloom-near-picture: url("night-bloom-near.webp");
   color-scheme: dark;
 }
 
@@ -106,26 +114,9 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
-  background: url("my-bg-wide.jpg?v=2") left center / cover;
-  filter: var(--photo);
-  transition: filter 0.6s ease;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(#3f56b4, #6a78cc 32%, #7d70b8 45%, #574f95);
-  mix-blend-mode: multiply;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s ease;
-}
-
-html[data-theme="dark"] body::after {
-  opacity: 1;
+  z-index: -2;
+  background: var(--bg-picture) left center / cover;
+  transition: background-image 0.6s ease;
 }
 
 .card,
@@ -139,13 +130,13 @@ html[data-theme="dark"] body::after {
 
 body.in-app::before {
   inset: -30px;
-  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg?v=2");
-  filter: blur(9px) var(--photo);
+  background-image: linear-gradient(var(--veil), var(--veil)), var(--bg-picture);
+  filter: blur(9px);
 }
 
 body.in-zone::before {
-  filter: blur(5px) var(--photo);
-  background-image: linear-gradient(var(--veil), var(--veil)), url("my-bg-wide.jpg?v=2");
+  filter: blur(5px);
+  background-image: linear-gradient(var(--veil), var(--veil)), var(--bg-picture);
   inset: -20px;
 }
 
@@ -1601,61 +1592,62 @@ input[type="file"].fileHidden {
 }
 
 html {
-  --intro-zoom: 1.2;
+  --intro-zoom: 1.24;
 }
 
 .intro {
   display: none;
 }
 
-
-html[data-intro="wait"] .intro,
-html[data-intro="on"] .intro,
-html[data-intro="leaving"] .intro {
+html[data-intro] .intro {
   position: fixed;
   inset: 0;
   z-index: -1;
   display: block;
   overflow: hidden;
-  filter: var(--photo);
+  contain: strict;
+}
+
+html[data-intro] {
+  overflow: hidden;
+}
+
+html[data-intro] body {
+  cursor: pointer;
+}
+
+html[data-intro] .landing-content {
+  pointer-events: none;
+}
+
+html[data-intro="wait"] :is(.landing-content, .site-footer, .petals) {
+  opacity: 0;
+}
+
+.intro-scene,
+.intro-blooms {
+  position: absolute;
+  inset: 0;
 }
 
 .intro-scene {
-  position: absolute;
-  inset: 0;
+  transform: scale(var(--intro-zoom));
   transform-origin: 32% 46%;
-}
-
-html[data-intro="on"] .intro-scene {
-  animation: introDrift 1.15s ease-out both;
-}
-
-html[data-intro="leaving"] .intro-scene {
-  animation: introSettle 0.8s cubic-bezier(0.4, 0, 0.15, 1) both;
+  will-change: transform;
 }
 
 .intro-field,
 .intro-lala {
   position: absolute;
   inset: 0;
-  background: url("field.webp") left center / cover;
+  background: var(--field-picture) left center / cover;
 }
 
 .intro-lala {
-  background-image: url("lala.webp");
+  background-image: var(--lala-picture);
+  transform: translateX(-60%) rotate(-9deg);
   transform-origin: 18% 100%;
-}
-
-html[data-intro="wait"] .intro-lala {
-  visibility: hidden;
-}
-
-html[data-intro="on"] .intro-lala {
-  animation: introLala 0.7s 0.42s both;
-}
-
-html[data-intro="leaving"] .intro-field {
-  animation: introFade 0.45s ease 0.3s both;
+  will-change: transform;
 }
 
 .intro-blooms i {
@@ -1665,22 +1657,13 @@ html[data-intro="leaving"] .intro-field {
   width: var(--s);
   height: var(--s);
   margin: calc(var(--s) / -2);
-  background: url("bloom.webp") center / contain no-repeat;
-  filter: saturate(1.35);
+  background: var(--bloom-picture) center / contain no-repeat;
   transform: rotate(var(--r));
+  will-change: transform;
 }
 
 .intro-blooms .near {
-  filter: saturate(1.4) blur(7px);
-}
-
-html[data-intro="on"] .intro-blooms i {
-  animation: introPart 0.95s cubic-bezier(0.5, 0, 0.3, 1) var(--d) both;
-}
-
-html[data-intro="leaving"] .intro-blooms,
-html[data-intro="leaving"] .intro-light {
-  display: none;
+  background-image: var(--bloom-near-picture);
 }
 
 .intro-leaves i {
@@ -1693,59 +1676,26 @@ html[data-intro="leaving"] .intro-light {
   border-radius: 100% 8% 100% 8%;
   opacity: 0.85;
   scale: var(--s);
-}
-
-html[data-intro="on"] .intro-leaves i,
-html[data-intro="leaving"] .intro-leaves i {
-  animation: introLeaf 2.4s linear var(--d) both;
-}
-
-html[data-intro="leaving"] .intro-leaves {
-  animation: introFade 0.6s ease both;
+  will-change: transform;
 }
 
 .intro-light {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 42%, #fffdf0, rgba(255, 249, 214, 0.75) 45%, rgba(255, 236, 150, 0.35));
+  will-change: opacity;
 }
 
-html[data-intro="on"] .intro-light {
-  animation: introFade 0.75s ease-out both;
-}
-
-html[data-intro="wait"],
-html[data-intro="on"] {
-  overflow: hidden;
-}
-
-html[data-intro="wait"] body,
-html[data-intro="on"] body {
-  cursor: pointer;
-}
-
-html[data-intro="wait"] :is(.landing-content, .site-footer, .petals),
-html[data-intro="on"] :is(.landing-content, .site-footer, .petals) {
-  visibility: hidden;
-}
-
-html[data-intro="wait"] .intro-scene {
-  transform: scale(calc(var(--intro-zoom) * 1.1));
-}
-
-html[data-intro="wait"] .intro-blooms,
-html[data-intro="on"] .intro-blooms {
-  position: absolute;
-  inset: 0;
-  animation: introBreathe 2.6s ease-in-out infinite alternate;
+html[data-theme="dark"] .intro-light {
+  background: radial-gradient(circle at 50% 42%, rgba(190, 205, 255, 0.38), rgba(120, 140, 220, 0.14) 45%, transparent 80%);
 }
 
 .intro-start {
-  display: none;
   position: fixed;
   z-index: 10;
   top: 50%;
   left: 50%;
+  display: none;
   margin: 0;
   padding: 16px 30px;
   background: #fff;
@@ -1756,28 +1706,54 @@ html[data-intro="on"] .intro-blooms {
   font-size: clamp(20px, 3.4vmin, 28px);
   white-space: nowrap;
   translate: -50% -50%;
-  animation: introPulse 1.1s ease-in-out infinite alternate;
-}
-
-html[data-intro="wait"] .intro-start,
-html[data-intro="on"] .intro-start {
-  display: block;
 }
 
 html[data-theme="dark"] .intro-start {
   background: #ffd321;
 }
 
-html[data-theme="dark"] .intro-light {
-  background: radial-gradient(circle at 50% 42%, rgba(255, 253, 240, 0.55), rgba(255, 249, 214, 0.2) 45%, transparent 80%);
+html[data-intro] .intro-start {
+  display: block;
+}
+
+html[data-intro="wait"] .intro-start {
+  animation: introPulse 1.1s ease-in-out infinite alternate;
 }
 
 html[data-intro="on"] .intro-start {
-  animation: introStartOut 0.25s ease both;
+  animation: introStartOut 0.3s ease both;
 }
 
-@keyframes introBreathe {
-  to { transform: scale(1.05); }
+html[data-intro="on"] .intro-scene {
+  animation: introScene 1.9s cubic-bezier(0.35, 0, 0.15, 1) both;
+}
+
+html[data-intro="on"] .intro-lala {
+  animation: introLala 1s cubic-bezier(0.2, 0.75, 0.25, 1) 0.3s both;
+}
+
+html[data-intro="on"] .intro-blooms i {
+  animation: introPart 1.3s cubic-bezier(0.45, 0, 0.35, 1) var(--d) both;
+}
+
+html[data-intro="on"] .intro-light {
+  animation: introFade 0.9s ease-out both;
+}
+
+html[data-intro="on"] .intro-leaves i {
+  animation: introLeaf 2.6s linear var(--d) both;
+}
+
+html[data-intro="on"] .intro-leaves {
+  animation: introFade 0.5s ease 1.6s both;
+}
+
+html[data-intro="on"] .landing-content {
+  animation: introCard 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) 1.3s both;
+}
+
+html[data-intro="on"] :is(.site-footer, .petals) {
+  animation: introShow 0.5s ease 1.5s both;
 }
 
 @keyframes introPulse {
@@ -1785,44 +1761,44 @@ html[data-intro="on"] .intro-start {
 }
 
 @keyframes introStartOut {
-  to { transform: scale(1.3); opacity: 0; }
+  to { transform: scale(1.25); opacity: 0; }
 }
 
-html[data-intro="leaving"] .landing-content {
-  animation: cardArrive 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.4s backwards;
-}
-
-@keyframes introCardRise {
-  from { transform: translateY(65vh); }
+@keyframes introShow {
+  from { opacity: 0; }
 }
 
 @keyframes introFade {
   to { opacity: 0; }
 }
 
-@keyframes introDrift {
-  from { transform: scale(calc(var(--intro-zoom) * 1.1)); }
-  to { transform: scale(var(--intro-zoom)); }
+@keyframes introCard {
+  from { transform: translateY(46px); opacity: 0; }
 }
 
-@keyframes introSettle {
-  from { transform: scale(var(--intro-zoom)); }
+@keyframes introCardRise {
+  from { transform: translateY(100vh); }
+}
+
+@keyframes introScene {
   to { transform: none; }
 }
 
+@keyframes introSceneMobile {
+  50% { transform: scale(var(--intro-zoom)); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { transform: none; }
+}
+
 @keyframes introPart {
-  to { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 50deg)) scale(1.5); }
+  to { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 40deg)) scale(1.35); }
 }
 
 @keyframes introLeaf {
-  from { transform: translate(0, 0) rotate(0); }
   to { transform: translate(-16vw, 62vh) rotate(300deg); }
 }
 
 @keyframes introLala {
-  0% { transform: translateX(-58%) rotate(-12deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  62% { transform: translateX(1%) rotate(2.4deg); animation-timing-function: ease-in-out; }
-  100% { transform: none; }
+  to { transform: none; }
 }
 
 .footer-links {
@@ -3340,8 +3316,12 @@ html[data-motion="off"] *::after {
     transform-origin: 50% 0;
   }
 
-  html[data-intro="leaving"] .landing-content {
-    animation: introCardRise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  html[data-intro="on"] .intro-scene {
+    animation: introSceneMobile 2s ease-out both;
+  }
+
+  html[data-intro="on"] .landing-content {
+    animation: introCardRise 1.05s cubic-bezier(0.3, 0.1, 0.15, 1) 0.8s both;
   }
 
   .site-footer { background: var(--bg-card); }
