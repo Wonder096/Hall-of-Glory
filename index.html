@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>테일즈런너 점령전 점수 계산기 | Hall of Glory</title>
-  <meta name="description" content="점령전 순위만 입력하면 점수가 자동으로 계산돼요. 용기, 신념, 지혜, 초심 점령전 기록부터 정산까지 한 번에." />
+  <meta name="description" content="점령전 점수 계산 / 주간 기록실" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Hall of Glory" />
   <meta property="og:title" content="테일즈런너 점령전 점수 계산기" />
-  <meta property="og:description" content="점령전 순위만 입력하면 점수가 자동으로 계산돼요. 용기, 신념, 지혜, 초심 점령전 기록부터 정산까지 한 번에." />
+  <meta property="og:description" content="점령전 점수 계산 / 주간 기록실" />
   <meta property="og:url" content="https://wonder096.github.io/Hall-of-Glory/" />
-  <meta property="og:image" content="https://wonder096.github.io/Hall-of-Glory/og-image.jpg" />
+  <meta property="og:image" content="https://wonder096.github.io/Hall-of-Glory/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -32,7 +32,7 @@
       });
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=36" />
+  <link rel="stylesheet" href="style.css?v=37" />
 </head>
 <body>
   <div id="intro" class="intro" aria-hidden="true">
@@ -51,9 +51,16 @@
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
 
-    <div class="landing-content">
+    <div id="closedContent" class="landing-content closed-content hidden">
+      <h1 class="landing-title">지금은 사이트를<br>닫아뒀어요</h1>
+      <p>적어둔 점수는 이 기기에 그대로 남아 있어요. 다시 열리면 이어서 할 수 있어요.</p>
+      <p class="site-notice hidden"></p>
+    </div>
+
+    <div id="landingContent" class="landing-content">
       <h1 class="landing-title">테일즈런너<br>점령전 점수 계산기</h1>
       <p class="landing-subtitle">Hall of Glory</p>
+      <p class="site-notice hidden"></p>
 
       <div class="landing-actions">
         <button id="btnOccMode" class="landing-btn btn-occ">점령 점수 계산<small>(용기/신념/지혜/초심)</small></button>
@@ -71,7 +78,7 @@
       </div>
 
       <div class="landing-help">
-        <button id="btnRecords" class="ghost">🏆 지혜의 존 주간 기록실</button>
+        <button id="btnRecords" class="ghost">🏆 주간 기록실</button>
         <button id="btnLandingGuide" class="ghost">📖 사용방법</button>
         <button id="btnUpdates" class="ghost">🔔 업데이트</button>
       </div>
@@ -206,9 +213,9 @@
       </div>
       <div class="footer-links">
         <span>제작 : 찬뽀</span>
-        <span>업데이트 버전 : <span id="appVersion">v0.6</span></span>
+        <span id="versionText">업데이트 버전 : <span id="appVersion">v0.6</span></span>
         <a href="#" id="openTermsBtn" class="link-btn">이용약관</a>
-        <a href="#" id="btnLandingSettings" class="link-btn home-only">사이트 설정</a>
+        <a href="#" id="btnAdmin" class="link-btn home-only hidden">🔒 관리자 전용</a>
       </div>
     </div>
   </footer>
@@ -302,9 +309,10 @@
         </details>
 
         <details>
-          <summary>6. 망토 도전 (지혜의 존)</summary>
+          <summary>6. 망토 도전</summary>
           <ul>
-            <li>순위 입력 제목 옆의 <strong>망토 도전</strong>을 켜면 지난 1~5등 점수와 비교해요. 처음에는 꺼져 있어요.</li>
+            <li>순위 입력 제목 옆의 <strong>망토 도전</strong>을 켜면 그 존의 지난 1~5등 점수와 비교해요. 처음에는 꺼져 있어요.</li>
+            <li>주간 기록실에 기록이 있는 존에서만 버튼이 보여요.</li>
             <li>판마다 5등과 몇 점 차이인지, 남은 판에서 평균 몇 점이 필요한지 나와요.</li>
             <li>5등을 넘으면 다음 목표가 4등으로 바뀌어요.</li>
             <li>켠 채로 정산하면 점수 차이 그래프와 맵 분석도 나와요.</li>
@@ -326,9 +334,11 @@
         </details>
 
         <details>
-          <summary>8. 지혜의 존 주간 기록실</summary>
+          <summary>8. 주간 기록실</summary>
           <ul>
-            <li>매주 지혜의 존 1~5등 길드와 점수를 볼 수 있어요.</li>
+            <li>존을 고르면 매주 1~5등 길드와 점수를 볼 수 있어요.</li>
+            <li>위쪽의 작은 문장을 누르면 다른 존으로 바로 넘어가요.</li>
+            <li><strong>저번주</strong>는 가장 최근 기록, <strong>한달</strong>은 최근 4주, <strong>전체</strong>는 모든 기록의 평균이에요. 전체에서는 날짜를 골라 볼 수도 있어요.</li>
             <li>5등 컷이 어떻게 변했는지와 평균도 나와서 목표 점수를 정하기 좋아요.</li>
           </ul>
         </details>
@@ -339,13 +349,12 @@
 
   <div id="recordsModal" class="modal hidden">
     <div class="modal-overlay"></div>
-    <div class="modal-box guide-box records-box">
-      <h2>🏆 지혜의 존 주간 기록실</h2>
+    <div class="modal-box guide-box records-box" role="dialog" aria-label="주간 기록실">
       <div class="modal-body">
         <div id="recordsContent"></div>
-        <button id="btnAddRecord" class="admin-btn">🔒 기록 추가</button>
+        <button id="btnAddRecord" class="add-record hidden">🔒 기록 추가</button>
         <div id="recordForm" class="record-form hidden">
-          <h3>이번 주 기록 추가</h3>
+          <h3 id="recordFormTitle">기록 추가</h3>
           <p>일요일 새벽 4시 30분에 순위가 반영된 뒤, 한 줄에 하나씩 적어주세요. 순서는 점수대로 자동으로 맞춰져요.</p>
           <label>점령전 날짜
             <input id="recordDate" type="date" />
@@ -365,7 +374,7 @@
             <button id="btnDownloadRecord" class="btn-main">기록 파일 받기</button>
           </div>
           <p id="recordDone" class="record-done hidden" role="status"></p>
-          <div class="github-box">
+          <div id="githubBox" class="github-box">
             <div id="githubConnect">
               <h3>자동 등록 연결</h3>
               <p>GitHub 열쇠를 넣으면 파일을 올리지 않아도 바로 등록돼요. 열쇠는 이 기기의 브라우저에만 저장돼요. 다른 사람에게 보내거나 공용 PC에 넣지 마세요.</p>
@@ -450,6 +459,32 @@
     </div>
   </div>
 
+  <div id="adminPanel" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-box admin-panel" role="dialog" aria-labelledby="adminPanelTitle">
+      <h2 id="adminPanelTitle">🔓 관리자 화면</h2>
+      <div class="modal-body">
+        <div id="adminSwitches" class="admin-switches"></div>
+        <h3><label for="adminNotice">전체 공지</label> <small id="adminNoticeCount"></small></h3>
+        <textarea id="adminNotice" rows="2" maxlength="100" placeholder="첫 화면에 보여줄 공지를 적어주세요. 비워두면 안 보여요."></textarea>
+        <h3>존별 점수 계산</h3>
+        <div id="adminZones" class="admin-zones"></div>
+        <h3>점수 설정</h3>
+        <button id="btnSettings" class="rival-toggle admin-switch">
+          <span class="admin-switch-name"><b>⚙️ 등수별 점수 바꾸기</b><small>지금 쓰는 기기에만 적용돼요</small></span>
+          <span class="admin-arrow" aria-hidden="true">›</span>
+        </button>
+        <div id="adminGithub"></div>
+      </div>
+      <p id="adminPanelMessage" role="status"></p>
+      <button id="btnApplySite" class="btn-main btn-block">모두에게 적용</button>
+      <div class="admin-panel-foot">
+        <button id="btnLeaveAdmin" class="ghost">관리자 모드 끄기</button>
+        <button id="closeAdminPanel" class="ghost">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <div id="settingsModal" class="modal hidden">
     <div class="modal-overlay"></div>
     <div class="modal-box settings-box">
@@ -528,15 +563,31 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="config.js?v=36"></script>
-  <script src="zones.js?v=36"></script>
-  <script src="app.js?v=36"></script>
-  <script src="pinball.js?v=36"></script>
-  <script src="records.js?v=36"></script>
-  <script src="github.js?v=36"></script>
-  <script src="rival.js?v=36"></script>
-  <script src="report.js?v=36"></script>
-  <script src="capture.js?v=36"></script>
-  <script src="intro.js?v=36"></script>
+
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-box admin-box" role="dialog" aria-labelledby="adminTitle">
+      <div id="adminCrest" class="admin-crest"></div>
+      <h2 id="adminTitle">관리자 전용</h2>
+      <p id="adminMessage" role="status">관리자 전용 코드를 입력해주세요.</p>
+      <label class="admin-code">
+        <input id="adminCode" type="text" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="관리자 전용 코드" />
+        <span id="adminDots" aria-hidden="true"></span>
+      </label>
+      <button id="closeAdmin" class="ghost btn-block">닫기</button>
+    </div>
+  </div>
+
+  <script src="config.js?v=37"></script>
+  <script src="zones.js?v=37"></script>
+  <script src="app.js?v=37"></script>
+  <script src="pinball.js?v=37"></script>
+  <script src="records.js?v=37"></script>
+  <script src="github.js?v=37"></script>
+  <script src="admin.js?v=37"></script>
+  <script src="rival.js?v=37"></script>
+  <script src="report.js?v=37"></script>
+  <script src="capture.js?v=37"></script>
+  <script src="intro.js?v=37"></script>
 </body>
 </html>
