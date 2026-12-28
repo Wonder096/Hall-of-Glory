@@ -32,7 +32,7 @@
       });
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=38" />
+  <link rel="stylesheet" href="style.css?v=39" />
 </head>
 <body>
   <div id="intro" class="intro" aria-hidden="true">
@@ -213,7 +213,7 @@
       </div>
       <div class="footer-links">
         <span>제작 : 찬뽀</span>
-        <span id="versionText">업데이트 버전 : <span id="appVersion">v0.6</span></span>
+        <span id="versionText">업데이트 버전 : <span id="appVersion">v0.7</span></span>
         <a href="#" id="openTermsBtn" class="link-btn">이용약관</a>
         <a href="#" id="btnAdmin" class="link-btn home-only hidden">🔒 관리자 전용</a>
       </div>
@@ -223,12 +223,16 @@
   <div id="termsModal" class="modal hidden">
     <div class="modal-overlay"></div>
     <div class="modal-box">
-      <h2>이용약관 및 개인정보 처리방침</h2>
+      <h2>이용약관 및 개인정보 안내</h2>
       <div class="modal-body">
-        <p><strong>제1조 (목적)</strong><br>본 사이트(Hall of Glory)는 점령전 점수를 편리하게 기록하고 정산하기 위해 제공되는 유틸리티입니다.</p>
-        <p><strong>제2조 (개인정보 처리 및 보안)</strong><br>이용자가 입력하는 닉네임, 점수 등의 모든 데이터는 별도의 서버로 전송되거나 무단으로 수집되지 않습니다. 모든 정보는 이용자 기기의 웹 브라우저(Local Storage)에만 안전하게 보관됩니다.</p>
-        <p><strong>제3조 (데이터 보호 및 초기화)</strong><br>브라우저의 인터넷 사용 기록(캐시)을 삭제할 경우 저장된 데이터가 초기화될 수 있습니다. 중요한 기록은 반드시 하단의 [저장] 기능을 이용해 백업하시길 권장합니다.</p>
-        <p><strong>제4조 (책임 제한)</strong><br>본 사이트는 무료로 제공되며, 이용자의 기기 문제나 조작 실수로 인한 데이터 유실에 대해 책임을 지지 않습니다.</p>
+        <p><strong>1. 어떤 사이트인가요?</strong><br>테일즈런너 점령전 점수를 계산하고, 주간 순위를 모아 보는 무료 사이트예요. 이용자가 개인적으로 만든 팬 사이트이고, 게임 회사와는 관계가 없어요.</p>
+        <p><strong>2. 내가 적은 점수는 어디에 저장되나요?</strong><br>닉네임, 순위, 점수, 정산 사진은 지금 쓰는 기기의 브라우저에만 저장돼요. 제작자에게 보내지지 않고, 회원가입도 없어요.</p>
+        <p><strong>3. 점수가 지워질 수 있나요?</strong><br>브라우저의 사이트 데이터를 지우거나 시크릿 창을 쓰면 점수가 사라질 수 있어요. 지워진 점수는 제작자도 되살릴 수 없으니, 중요한 점수는 점수판 아래 <strong>파일로 저장</strong>으로 따로 보관해주세요.</p>
+        <p><strong>4. 주간 기록실에는 무엇이 올라오나요?</strong><br>점령전 1~5등의 길드 이름과 점수예요. 관리자가 직접 적어서 올리고, 누구나 볼 수 있어요. 틀린 기록이 있거나 내리고 싶은 이름이 있으면 제작자(디스코드 <strong>sabi_na</strong>)에게 알려주세요.</p>
+        <p><strong>5. 외부 서비스도 쓰나요?</strong><br>사이트는 GitHub에서 열리고, 글꼴과 이미지 저장 기능은 Google과 jsDelivr에서 불러와요. 이때 접속 주소(IP) 같은 기본 접속 정보가 각 서비스에 남을 수 있어요. 적은 닉네임과 점수는 보내지 않아요.</p>
+        <p><strong>6. 꼭 알아주세요</strong><br>계산 결과는 참고용이에요. 최종 점수와 순위는 게임 화면을 기준으로 봐주세요. 기능은 바뀔 수 있고, 점검 때문에 사이트가 잠시 닫힐 수도 있어요. 기기 문제나 조작 실수로 사라진 점수, 계산 결과 때문에 생긴 일은 제작자가 책임지기 어려워요.</p>
+        <p><strong>7. 게임에 대한 권리</strong><br>테일즈런너의 이름, 캐릭터, 맵 이름 등에 대한 권리는 각 권리자에게 있어요.</p>
+        <p>2026년 12월 28일부터 적용돼요.</p>
       </div>
       <div class="row">
         <button id="closeTermsBtn" class="primary btn-block">확인</button>
@@ -578,16 +582,16 @@
     </div>
   </div>
 
-  <script src="config.js?v=38"></script>
-  <script src="zones.js?v=38"></script>
-  <script src="app.js?v=38"></script>
-  <script src="pinball.js?v=38"></script>
-  <script src="records.js?v=38"></script>
-  <script src="github.js?v=38"></script>
-  <script src="admin.js?v=38"></script>
-  <script src="rival.js?v=38"></script>
-  <script src="report.js?v=38"></script>
-  <script src="capture.js?v=38"></script>
-  <script src="intro.js?v=38"></script>
+  <script src="config.js?v=39"></script>
+  <script src="zones.js?v=39"></script>
+  <script src="app.js?v=39"></script>
+  <script src="pinball.js?v=39"></script>
+  <script src="records.js?v=39"></script>
+  <script src="github.js?v=39"></script>
+  <script src="admin.js?v=39"></script>
+  <script src="rival.js?v=39"></script>
+  <script src="report.js?v=39"></script>
+  <script src="capture.js?v=39"></script>
+  <script src="intro.js?v=39"></script>
 </body>
 </html>
