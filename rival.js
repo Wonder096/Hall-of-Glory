@@ -1,19 +1,19 @@
-const RIVAL_ZONE = "hardcore";
 const RIVAL_ON_KEY = "hog_rival_on_v1";
 const RIVAL_BASE_KEY = "hog_rival_base_v1";
 
-let rivalWeeks = [];
+let rivalBook = {};
 let rivalMemory = { tabId: null, games: 0, rank: null };
 
-const canShowRival = () => state?.zone === RIVAL_ZONE && rivalWeeks.length > 0;
+const getRivalWeeks = () => rivalBook[getZone(state?.zone ?? null)?.name] ?? [];
+const canShowRival = () => getRivalWeeks().length > 0;
 const isRivalOn = () => localStorage.getItem(RIVAL_ON_KEY) === "on";
 const isRivalBoard = () => canShowRival() && isRivalOn();
-const getRecentWeeks = () => rivalWeeks.slice(0, RECENT_WEEKS);
-const isAverageBase = () => rivalWeeks.length > 1 && localStorage.getItem(RIVAL_BASE_KEY) !== "last";
+const getRecentWeeks = () => getRivalWeeks().slice(0, RECENT_WEEKS);
+const isAverageBase = () => getRivalWeeks().length > 1 && localStorage.getItem(RIVAL_BASE_KEY) !== "last";
 
 function getRivals() {
   if (!isAverageBase()) {
-    return rivalWeeks[0].guilds.slice(0, CUT_RANK).map(({ name, score }, i) => ({ rank: i + 1, name, score }));
+    return getRivalWeeks()[0].guilds.slice(0, CUT_RANK).map(({ name, score }, i) => ({ rank: i + 1, name, score }));
   }
   return Array.from({ length: CUT_RANK }, (_, i) => {
     const scores = getRecentWeeks().map((week) => week.guilds[i]?.score).filter((score) => score !== undefined);
@@ -33,12 +33,12 @@ async function loadRivals() {
   try {
     const response = await fetch(`${RECORDS_FILE}?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) return;
-    setRivals(parseRecords(await response.text()));
+    setRivals(parseRecordBook(await response.text()));
   } catch {}
 }
 
-function setRivals(weeks) {
-  rivalWeeks = weeks;
+function setRivals(book) {
+  rivalBook = book;
   if (state && activeTabId && isRegistered()) {
     renderRival();
     renderRoundCheck();
@@ -164,15 +164,15 @@ function buildRoundTable() {
 }
 
 function buildBaseButtons() {
-  if (rivalWeeks.length < 2) {
-    return `<p class="rival-note">지금은 ${formatDate(rivalWeeks[0].date)} 기록 하나로 비교해요. 기록실에 ${RECENT_WEEKS}주까지 쌓이면 평균으로 비교해요. (1/${RECENT_WEEKS}주)</p>`;
+  if (getRivalWeeks().length < 2) {
+    return `<p class="rival-note">지금은 ${formatDate(getRivalWeeks()[0].date)} 기록 하나로 비교해요. 기록실에 ${RECENT_WEEKS}주까지 쌓이면 평균으로 비교해요. (1/${RECENT_WEEKS}주)</p>`;
   }
   const isAverage = isAverageBase();
   const count = getRecentWeeks().length;
   return `
     <div class="rival-bases">
       <button class="ghost btn-sm ${isAverage ? "active" : ""}" data-base="average" aria-pressed="${isAverage}">최근 ${count}주 평균</button>
-      <button class="ghost btn-sm ${isAverage ? "" : "active"}" data-base="last" aria-pressed="${!isAverage}">지난 기록 ${formatShortDate(rivalWeeks[0].date)}</button>
+      <button class="ghost btn-sm ${isAverage ? "" : "active"}" data-base="last" aria-pressed="${!isAverage}">지난 기록 ${formatShortDate(getRivalWeeks()[0].date)}</button>
     </div>`;
 }
 
