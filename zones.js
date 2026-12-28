@@ -12,15 +12,15 @@ const ZONE_ROWS = [
     { name: "영광의 존", color: "#f2b91d", dark: "#a96b05", frame: "star", noRecord: true, icon: '<path d="M29 66 L24 35 L39 48 L50 26 L61 48 L76 35 L71 66 Z"/><path d="M29 69 L71 69 L71 75 L29 75 Z"/><circle cx="24" cy="33" r="4"/><circle cx="50" cy="24" r="4.5"/><circle cx="76" cy="33" r="4"/>' },
   ],
   [
-    { name: "평화의 존", color: "#6dbb45", dark: "#2f6f2b", frame: "arch", icon: '<path d="M50 24 C64 24 67 36 67 47 C67 57 70 62 75 66 L25 66 C30 62 33 57 33 47 C33 36 36 24 50 24 Z"/><circle cx="50" cy="72" r="6"/><circle cx="50" cy="22" r="4"/>' },
+    { name: "평화의 존", color: "#6dbb45", dark: "#2f6f2b", frame: "arch", group: "peace", icon: '<path d="M50 24 C64 24 67 36 67 47 C67 57 70 62 75 66 L25 66 C30 62 33 57 33 47 C33 36 36 24 50 24 Z"/><circle cx="50" cy="72" r="6"/><circle cx="50" cy="22" r="4"/>' },
     { name: "신성의 존", color: "#4fbfe0", dark: "#1b6f98", frame: "hexagon", noRecord: true, icon: '<path d="M50 18 L55 34 L70 26 L63 41 L79 46 L64 52 L73 66 L57 60 L54 77 L47 62 L34 73 L38 57 L21 58 L35 48 L23 36 L39 38 L38 22 L48 34 Z"/><circle cx="50" cy="48" r="8"/>' },
     { name: "지혜의 존", color: "#3f73e0", dark: "#1c3790", frame: "shield", group: "hardcore", icon: '<path d="M50 42 C42 35 32 34 23 36 L23 68 C32 66 42 67 50 74 C58 67 68 66 77 68 L77 36 C68 34 58 35 50 42 Z"/><path d="M50 43 L50 73 M30 45 L42 48 M30 54 L42 57 M70 45 L58 48 M70 54 L58 57" fill="none"/><path d="M50 17 L53 24 L60 25 L55 30 L56 37 L50 33 L44 37 L45 30 L40 25 L47 24 Z"/>' },
-    { name: "예언의 존", color: "#a953d6", dark: "#5a2189", frame: "star", icon: '<path d="M62 67 C44 74 28 62 29 46 C30 33 40 25 53 25 C43 35 46 57 62 67 Z"/><path d="M64 33 L67 41 L75 44 L67 47 L64 55 L61 47 L53 44 L61 41 Z"/>' },
+    { name: "예언의 존", color: "#a953d6", dark: "#5a2189", frame: "star", group: "prophecy", icon: '<path d="M62 67 C44 74 28 62 29 46 C30 33 40 25 53 25 C43 35 46 57 62 67 Z"/><path d="M64 33 L67 41 L75 44 L67 47 L64 55 L61 47 L53 44 L61 41 Z"/>' },
   ],
   [
     { name: "초심의 존", color: "#2f9e63", dark: "#125739", frame: "arch", group: "beginner", icon: '<path d="M23 60 L27 36 L41 36 C43 45 52 49 65 51 C74 52 78 56 78 63 L23 63 Z"/><path d="M22 66 L79 66 L77 72 L24 72 Z"/><path d="M46 44 L41 50 M54 47 L49 54 M30 29 L44 29 M34 23 L48 23" fill="none"/>' },
     { name: "긍지의 존", color: "#7a5fe0", dark: "#3a2791", frame: "hexagon", noRecord: true, icon: '<path d="M35 25 L65 25 L65 41 C65 53 58 58 50 58 C42 58 35 53 35 41 Z"/><path d="M35 31 L25 31 C25 43 29 49 38 50 M65 31 L75 31 C75 43 71 49 62 50" fill="none"/><path d="M46 58 L54 58 L55 67 L64 67 L64 74 L36 74 L36 67 L45 67 Z"/>' },
-    { name: "역전의 존", color: "#7e879b", dark: "#363c4d", frame: "star", icon: '<path d="M33 23 L67 23 L67 29 L33 29 Z M33 69 L67 69 L67 75 L33 75 Z"/><path d="M37 29 L63 29 C63 41 54 45 54 49 C54 53 63 57 63 69 L37 69 C37 57 46 53 46 49 C46 45 37 41 37 29 Z"/><path d="M42 38 L58 38 M42 64 L58 64" fill="none"/>' },
+    { name: "역전의 존", color: "#7e879b", dark: "#363c4d", frame: "star", group: "reversal", icon: '<path d="M33 23 L67 23 L67 29 L33 29 Z M33 69 L67 69 L67 75 L33 75 Z"/><path d="M37 29 L63 29 C63 41 54 45 54 49 C54 53 63 57 63 69 L37 69 C37 57 46 53 46 49 C46 45 37 41 37 29 Z"/><path d="M42 38 L58 38 M42 64 L58 64" fill="none"/>' },
   ],
 ];
 
