@@ -47,9 +47,9 @@ function decodeBase64(base64) {
   return new TextDecoder().decode(Uint8Array.from(atob(base64.replace(/\s/g, "")), (char) => char.charCodeAt(0)));
 }
 
-async function readGithubRecords() {
+async function readGithubFile(name) {
   try {
-    const file = await requestGithub(`/contents/${RECORDS_FILE}?ref=${GITHUB_BRANCH}&t=${Date.now()}`);
+    const file = await requestGithub(`/contents/${name}?ref=${GITHUB_BRANCH}&t=${Date.now()}`);
     return { text: decodeBase64(file.content), sha: file.sha };
   } catch (error) {
     if (error.status === 404) return { text: "", sha: undefined };
@@ -57,24 +57,24 @@ async function readGithubRecords() {
   }
 }
 
-async function writeGithubRecords(week) {
-  const { text, sha } = await readGithubRecords();
+function writeGithubFile(name, text, sha, message) {
+  return requestGithub(`/contents/${name}`, {
+    method: "PUT",
+    body: { message, content: encodeBase64(text), branch: GITHUB_BRANCH, ...(sha && { sha }) },
+  });
+}
+
+async function writeGithubRecords(zone, week) {
+  const { text, sha } = await readGithubFile(RECORDS_FILE);
   const broken = findBrokenLines(text);
   if (broken.length) {
     throw new Error(`records.txt에 읽을 수 없는 줄이 있어서 멈췄어요. GitHub에서 먼저 고쳐주세요: ${broken[0]}`);
   }
 
-  const weeks = mergeWeek(parseRecords(text), week);
-  await requestGithub(`/contents/${RECORDS_FILE}`, {
-    method: "PUT",
-    body: {
-      message: `주간 기록: ${week.date}`,
-      content: encodeBase64(serializeRecords(weeks)),
-      branch: GITHUB_BRANCH,
-      ...(sha && { sha }),
-    },
-  });
-  return weeks;
+  const book = parseRecordBook(text);
+  book[zone] = mergeWeek(book[zone] ?? [], week);
+  await writeGithubFile(RECORDS_FILE, serializeRecordBook(book), sha, `주간 기록: ${zone} ${week.date}`);
+  return book;
 }
 
 function renderGithubState(message = "") {
@@ -97,7 +97,7 @@ async function connectGithub() {
     await requestGithub("", { token });
     localStorage.setItem(GITHUB_TOKEN_KEY, token);
     $("#githubToken").value = "";
-    renderGithubState("연결됐어요! 이제 기록을 적고 사이트에 등록을 누르면 돼요.");
+    renderGithubState("연결됐어요! 이제 파일을 올리지 않아도 바로 적용돼요.");
   } catch (error) {
     renderGithubState(error.message);
   } finally {
@@ -119,7 +119,7 @@ async function publishRecord() {
   $("#githubMessage").textContent = "";
 
   try {
-    records = await writeGithubRecords({ date, guilds });
+    recordBook = await writeGithubRecords(recordZone, { date, guilds });
     rememberGuilds(guilds);
     showSavedWeek(date);
     showRecordDone("등록했어요! 다른 사람 화면에는 보통 1~2분 뒤에 나와요.");
