@@ -1027,7 +1027,8 @@ function createScoreInput(index) {
   const label = createElement("div", "label big-label", state.players[index] || getMode().slots[index]);
   const input = document.createElement("input");
   input.setAttribute("aria-label", `${label.textContent} 순위`);
-  input.placeholder = "예: 1, 1리, 1초";
+  const rank = (index % TEAM_SIZE + 1) * 2;
+  input.placeholder = `예: ${rank}, ${rank}리, ${rank}초`;
   input.oninput = updateAddButton;
   input.onkeydown = (e) => onScoreKeydown(e, index);
   const check = createElement("div", "score-check");
