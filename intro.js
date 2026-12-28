@@ -138,6 +138,7 @@ async function startIntro(e) {
   if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
   document.removeEventListener("click", startIntro);
   document.removeEventListener("keydown", startIntro);
+  if (document.documentElement.dataset.intro !== "wait") return;
   e.preventDefault();
 
   const timeout = new Promise((resolve) => setTimeout(resolve, INTRO_WAIT_TIME));
@@ -158,8 +159,9 @@ function loadFonts(text) {
 
 async function showWhenReady(pictures) {
   const text = $("#landingView").textContent + $(".site-footer").textContent + $(".intro-start").textContent;
+  const siteLoaded = loadSite();
   const timeout = new Promise((resolve) => setTimeout(resolve, READY_WAIT_TIME));
-  await Promise.race([Promise.all([loadFonts(text), pictures]), timeout]);
+  await Promise.race([Promise.all([loadFonts(text), pictures, isAdmin() ? null : siteLoaded]), timeout]);
   document.documentElement.dataset.ready = "on";
   loadFonts(document.body.textContent);
 }
