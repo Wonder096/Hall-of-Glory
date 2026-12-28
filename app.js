@@ -1423,15 +1423,6 @@ function importPack(pack) {
   alert("데이터를 성공적으로 불러왔습니다.");
 }
 
-const ADMIN_PASSWORD = "010814";
-
-function checkAdminAuth() {
-  const input = prompt("임시 비밀번호를 입력해주세요.");
-  if (input === ADMIN_PASSWORD) return true;
-  if (input !== null) alert("비밀번호가 일치하지 않습니다.");
-  return false;
-}
-
 function loadCustomSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(CUSTOM_SETTINGS_KEY));
@@ -1481,6 +1472,10 @@ function saveSettings() {
 function closeTopModal() {
   const modal = $$(".modal:not(.hidden)").at(-1);
   if (!modal) return false;
+  if (modal.id === "adminPanel") {
+    closeAdminPanel();
+    return true;
+  }
   const isTyping = modal.id === "settingsModal"
     || (modal.id === "recordsModal" && !$("#recordForm").classList.contains("hidden"));
   if (!isTyping) hide(`#${modal.id}`);
@@ -1505,8 +1500,8 @@ function bindEvents() {
     "#motionToggle": toggleMotion,
     "#landingPrev": () => goToLandingPage(landingPage - 1),
     "#landingNext": () => goToLandingPage(landingPage + 1),
-    "#btnLandingSettings": (e) => { e.preventDefault(); if (checkAdminAuth()) openSettingsModal(); },
-    "#btnLandingPinball": () => { if (checkAdminAuth()) openPinballModal(); },
+    "#btnSettings": openSettingsModal,
+    "#btnLandingPinball": () => runAsAdmin(openPinballModal),
 
     "#savePlayers": registerPlayers,
     "#editPlayers": editPlayers,
@@ -1587,6 +1582,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindRecords();
   bindRival();
   renderThemeToggle();
+  bindAdmin();
   renderMotionToggle();
   playIntro();
   bindMusic();
