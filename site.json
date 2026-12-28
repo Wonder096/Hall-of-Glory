@@ -1,6 +1,6 @@
 {
   "open": true,
-  "records": false,
+  "records": true,
   "closedZones": [],
-  "notice": "♥"
+  "notice": ""
 }
