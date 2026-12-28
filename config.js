@@ -5,7 +5,7 @@ const UPDATES = [
     version: "v0.6",
     date: "2026.12.27",
     items: [
-      "점수판을 만들 때 점령할 존을 고를 수 있어요. 지금은 용기, 신념, 지혜, 초심이 열려 있어요.",
+      "점수판을 만들 때 점령할 존을 고를 수 있어요. 지금은 용기, 신념, 평화, 지혜, 예언, 초심, 역전이 열려 있어요.",
       "망토 도전을 켜면 판마다 지난 1~5등과 점수 차이를 볼 수 있어요.",
       "망토 도전을 켜고 정산하면 점수 차이 그래프와 맵 분석이 나와요.",
       "주간 기록실에서 존마다 매주 1~5등 점수와 5등 컷을 볼 수 있어요.",
@@ -172,6 +172,36 @@ const FAITH_MAPS = [
   "사막 왕국, 오시아스로!",
 ];
 
+const PEACE_MAPS = [
+  "울렁울렄",
+  "할로윈 대소동",
+  "블럭 바이크",
+  "인터스텔라",
+  "초초초스피드 블럭",
+  "블럭 우주 탈출",
+  "차사 훈련소",
+  "지옥탈출 EASY",
+  "서유기 : 사막의 미궁",
+];
+
+const PROPHECY_MAPS = [
+  "진 블럭헬",
+  "아이스 로드",
+  "닥터헬을 밟아라",
+  "닥터헬을 밟아라(H)",
+  "블럭헬 리턴즈",
+  "네버엔드 블럭헬",
+  "닥터헬 심연의 세계",
+];
+
+const REVERSAL_MAPS = [
+  "넷이서 한마음R(N)",
+  "넷이서 한마음(N)",
+  "넷이서 한마음(E)",
+  "ICE 넷이서 한마음",
+  "닥터헬 연구소",
+];
+
 const DEFAULT_MAP_GROUP = "beginner";
 
 const MAP_GROUPS = {
@@ -179,4 +209,7 @@ const MAP_GROUPS = {
   hardcore: { label: "지혜", maps: HARDCORE_MAPS, hasRandomMap: false },
   brave: { label: "용기", maps: BRAVE_MAPS, zoneOnly: true },
   faith: { label: "신념", maps: FAITH_MAPS, zoneOnly: true },
+  peace: { label: "평화", maps: PEACE_MAPS, zoneOnly: true },
+  prophecy: { label: "예언", maps: PROPHECY_MAPS, zoneOnly: true },
+  reversal: { label: "역전", maps: REVERSAL_MAPS, zoneOnly: true },
 };
